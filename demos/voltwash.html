@@ -10,7 +10,7 @@
     * { margin:0; padding:0; box-sizing:border-box; }
     body { font-family:'Sora',system-ui,sans-serif; background:var(--bg); color:var(--t); padding-bottom:120px; -webkit-font-smoothing:antialiased; overflow-x:hidden;
       background-image:radial-gradient(ellipse at 50% -10%,rgba(52,227,166,.16),transparent 55%); }
-    nav { display:flex; justify-content:space-between; align-items:center; padding:16px 6%; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; background:rgba(4,17,13,.85); backdrop-filter:blur(14px); }
+    nav { display:flex; justify-content:space-between; align-items:center; padding:16px 6%; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; background:rgba(4,17,13,.95); }
     nav strong { letter-spacing:.18em; font-size:.8rem; }
     .badges { display:flex; gap:6px; }
     .bd { font-size:10px; font-weight:800; padding:5px 10px; border-radius:99px; letter-spacing:.08em; }
@@ -30,7 +30,11 @@
     .box3d::before { content:""; position:absolute; inset:0; background:radial-gradient(240px circle at var(--gx,50%) var(--gy,20%),rgba(255,255,255,.2),transparent 60%); }
     .box3d::after { content:""; position:absolute; inset:14px; border-radius:18px; border:1px dashed rgba(52,227,166,.3); }
     .bolt { font-size:3.6rem; transform:translateZ(60px); filter:drop-shadow(0 0 24px rgba(52,227,166,.8)); animation:pulse 2.4s ease-in-out infinite; }
-    @keyframes pulse { 50% { filter:drop-shadow(0 0 40px rgba(52,227,166,1)); transform:translateZ(60px) scale(1.08); } }
+    @keyframes pulse { 50% { transform:translateZ(60px) scale(1.08); } }
+    @keyframes glowp { 50% { opacity:1; scale:1.18; } }
+    .bolt { position:relative; }
+    .bolt::before { content:""; position:absolute; inset:-35%; border-radius:50%; z-index:-1; opacity:.5; pointer-events:none;
+      background:radial-gradient(closest-side,rgba(52,227,166,.55),transparent); animation:glowp 2.4s ease-in-out infinite; }
     .box3d strong { transform:translateZ(40px); position:relative; z-index:1; }
     .box3d small { color:#a7f3d0; transform:translateZ(24px); position:relative; z-index:1; }
 
@@ -78,7 +82,7 @@
     .sz:hover, .sl:not(:disabled):hover, .chip:hover { transform:translateY(-2px); }
     .btn:hover, .bar-in a:hover, .res a:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.22); }
     @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
-    h1 span { background:linear-gradient(90deg,var(--ac),#9ff5d6,var(--ac)); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; animation:dSheen 4s linear infinite; }
+    h1 span { background:linear-gradient(90deg,var(--ac),#9ff5d6,var(--ac)); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; animation:dSheen 4s steps(96) infinite; }
     .bar-in { animation:dUp .9s cubic-bezier(.2,.8,.2,1) .5s backwards; }
   
 /* === Janis Dev: pro layer === */
@@ -200,7 +204,8 @@
       box.style.transform = `rotateY(${(x - .5) * 30}deg) rotateX(${-(y - .5) * 24}deg) scale(1.03)`;
       box.style.setProperty('--gx', x * 100 + '%'); box.style.setProperty('--gy', y * 100 + '%');
     }
-    stage.addEventListener('pointermove', mv);
+    let mvE, mvR = 0;
+    stage.addEventListener('pointermove', e => { mvE = e; if (mvR) return; mvR = requestAnimationFrame(() => { mvR = 0; mv(mvE); }); });
     stage.addEventListener('pointerdown', mv);
     stage.addEventListener('pointerleave', () => box.style.transform = '');
     stage.addEventListener('pointerup', e => { if (e.pointerType === 'touch') box.style.transform = ''; });
@@ -275,7 +280,7 @@ document.querySelectorAll('.jx-ba input').forEach(i=>i.addEventListener('input',
 @keyframes jxg{to{translate:48px 48px}}
 .jxbg .sc{position:absolute;left:0;right:0;height:140px;animation:jxs 7s linear infinite}
 @keyframes jxs{from{top:-160px}to{top:100%}}
-</style><div class="jxbg" id="jxbg" aria-hidden="true"><i class="bl" style="background:#34e3a6;width:340px;height:340px;top:-80px;left:-100px;opacity:0.2;animation-delay:-0s;animation-duration:16s"></i><i class="bl" style="background:#14b8a6;width:300px;height:300px;top:50%;left:70%;opacity:0.18;animation-delay:-5s;animation-duration:20s"></i><i class="bl" style="background:#0ea5e9;width:280px;height:280px;top:80%;left:5%;opacity:0.12;animation-delay:-10s;animation-duration:24s"></i><div class="gr" style="background-image:linear-gradient(rgba(52,227,166,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(52,227,166,.07) 1px,transparent 1px);background-size:48px 48px"></div><div class="sc" style="background:linear-gradient(180deg,transparent,rgba(52,227,166,.07),transparent)"></div></div><script>(function(){const L=document.getElementById('jxbg'),C=['○', '◯', '•', '⚡', '○'],R=Math.random;for(let i=0;i<22;i++){const e=document.createElement('span');e.className='pt';e.textContent=C[i%C.length];
+</style><div class="jxbg" id="jxbg" aria-hidden="true"><i class="bl" style="--c:#34e3a6;width:340px;height:340px;top:-80px;left:-100px;opacity:0.2;animation-delay:-0s;animation-duration:16s"></i><i class="bl" style="--c:#14b8a6;width:300px;height:300px;top:50%;left:70%;opacity:0.18;animation-delay:-5s;animation-duration:20s"></i><i class="bl" style="--c:#0ea5e9;width:280px;height:280px;top:80%;left:5%;opacity:0.12;animation-delay:-10s;animation-duration:24s"></i><div class="gr" style="background-image:linear-gradient(rgba(52,227,166,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(52,227,166,.07) 1px,transparent 1px);background-size:48px 48px"></div><div class="sc" style="background:linear-gradient(180deg,transparent,rgba(52,227,166,.07),transparent)"></div></div><script>(function(){const L=document.getElementById('jxbg'),C=['○', '◯', '•', '⚡', '○'],R=Math.random;for(let i=0,n=Math.max(8,Math.round(22*Math.min(1,innerWidth/900)));i<n;i++){const e=document.createElement('span');e.className='pt';e.textContent=C[i%C.length];
 e.style.cssText='left:'+R()*100+'%;font-size:'+(8+R()*18)+'px;color:'+(document.documentElement.dataset.c||'#34e3a6')+';--o:0.5;--dx:'+(R()*120-60)+'px;--r:'+(R()*360-180)+'deg;animation-duration:'+(14+R()*16)+'s;animation-delay:-'+R()*24+'s';L.appendChild(e)}})();</script><style>
 .jxs{opacity:0;scale:.93;filter:blur(5px);animation:none!important;transition:opacity .8s ease,scale .9s cubic-bezier(.16,1,.3,1),filter .8s ease,padding .25s,box-shadow .3s,border-color .25s,background .25s}
 .jxs.in{opacity:1;scale:1;filter:none}
@@ -289,12 +294,12 @@ mark(document);
 const bl=[...document.querySelectorAll('.jxbg .bl')];if(bl.length){let t=0;addEventListener('scroll',()=>{if(t)return;t=1;requestAnimationFrame(()=>{t=0;bl.forEach((b,i)=>b.style.transform='translateY('+(-scrollY*[.12,-.09,.16,-.06][i%4])+'px)')})},{passive:true})}
 })();</script><style>
 /* perf: blur raksasa -> mask gradien, blend mode berat dimatikan, animasi dijeda saat tidak terlihat */
-.jxbg .bl,.fx .blob{filter:none!important;mix-blend-mode:normal!important;-webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent);zoom:1.35;will-change:translate}
+.jxbg .bl,.fx .blob{filter:none!important;mix-blend-mode:normal!important;background-image:radial-gradient(closest-side,var(--c),transparent);zoom:1.35;will-change:translate}
 .fx .grain{mix-blend-mode:normal!important;opacity:.045!important;will-change:translate}
 .jxbg,.fx{contain:strict}
 html.jx-off *,html.jx-off *::before,html.jx-off *::after{animation-play-state:paused!important}
 </style>
-<script>(function(){if(!('IntersectionObserver'in window))return;const h=document.documentElement;new IntersectionObserver(function(es){h.classList.toggle('jx-off',!es[0].isIntersecting)}).observe(document.body)})();</script><div id="demoToast" role="status" style="position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:#111;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:12px 18px;border-radius:99px;box-shadow:0 12px 40px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;z-index:9999;max-width:88%;text-align:center">Ini hanya contoh. Tombol ini tidak terhubung ke WhatsApp.</div>
+<style>.jx-pz,.jx-pz *{animation-play-state:paused!important}</style><script>(function(){const h=document.documentElement;addEventListener('message',function(e){if(e.source!==parent||parent===window)return;if(e.data==='jx:pause'||e.data==='jx:resume'){const p=e.data==='jx:pause';h.classList.toggle('jx-off',p);window.__jxPaused=p}});if('IntersectionObserver'in window){const io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('jx-pz',!e.isIntersecting)})},{rootMargin:'120px'});document.querySelectorAll('.ap-ph,.jx-logos>div').forEach(function(el){io.observe(el)})}})();</script><div id="demoToast" role="status" style="position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:#111;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:12px 18px;border-radius:99px;box-shadow:0 12px 40px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;z-index:9999;max-width:88%;text-align:center">Ini hanya contoh. Tombol ini tidak terhubung ke WhatsApp.</div>
   <script>
     // Demo: semua link WhatsApp dinonaktifkan (tidak membuka WA siapa pun)
     (function () {
@@ -308,4 +313,4 @@ html.jx-off *,html.jx-off *::before,html.jx-off *::after{animation-play-state:pa
     })();
   </script>
 </body>
-</html>
+</html>s
