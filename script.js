@@ -21,7 +21,8 @@
   [100, 400, 900].forEach(t => setTimeout(top, t));
 })();
 
-// ---------- Intro: huruf J pecah jadi huruf-huruf hero ----------
+// ---------- Intro (ringan): huruf J membesar & memudar, isi hero muncul dari tengah ----------
+// Tidak ada lagi pecahan huruf / ratusan span: yang beranimasi hanya ±6 blok hero, jadi mulus di HP.
 (function () {
   const root = document.documentElement, intro = document.getElementById('intro');
   if (!intro) return;
@@ -29,70 +30,20 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   scrollTo(0, 0);
 
-  // pecah teks jadi huruf (kata dibungkus supaya tidak terpotong baris)
-  let ci = 0;
-  const splitChars = (node, silver, step) => {
-    [...node.childNodes].forEach(n => {
-      if (n.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach(t => {
-          if (!t) return;
-          if (/^\s+$/.test(t)) { frag.append(' '); return; }
-          const word = document.createElement('span');
-          word.className = 'word';
-          [...t].forEach(ch => {
-            const s = document.createElement('span');
-            s.className = 'w' + (silver ? ' silver-text' : '');
-            s.textContent = ch; s.style.setProperty('--i', ci.toFixed(1)); ci += step;
-            word.append(s);
-          });
-          frag.append(word);
-        });
-        n.replaceWith(frag);
-      } else if (n.nodeType === 1) {
-        if (!n.childNodes.length) { n.classList.add('w'); n.style.setProperty('--i', ci.toFixed(1)); ci += step; return; }
-        const sv = n.classList.contains('silver-text');
-        if (sv) n.classList.remove('silver-text');
-        splitChars(n, sv || silver, step);
-      }
-    });
-  };
-  const badge = document.querySelector('.hero-content > .badge');
-  const lead = document.querySelector('.hero-content > p');
-  ci = 0;  badge.classList.add('split'); splitChars(badge, false, .5);
-  ci = 12; splitChars(document.querySelector('.hero h1'), false, 1);
-  ci = 55; lead.classList.add('split'); splitChars(lead, false, .3);
-  document.querySelectorAll('.hero-content > :not(h1):not(.split)').forEach((el, k) => el.style.setProperty('--i', 75 + k * 12));
-  document.querySelector('.hero-visual').style.setProperty('--i', 20);
-
-  // kepingan huruf J (muncul hanya saat pecah, jadi J utuh tetap mulus)
-  const polys = ['0 0,45 0,35 40,0 30', '45 0,100 0,100 35,62 45,35 40', '0 30,35 40,28 75,0 70', '35 40,62 45,55 80,28 75',
-                 '62 45,100 35,100 75,55 80', '0 70,28 75,40 100,0 100', '28 75,55 80,100 75,100 100,40 100'];
-  const tile = document.getElementById('introTile');
-  polys.forEach(p => {
-    const pts = p.split(',').map(s => s.trim().split(' ').map(Number));
-    const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length - 50;
-    const cy = pts.reduce((a, q) => a + q[1], 0) / pts.length - 50;
-    const len = Math.hypot(cx, cy) || 1, dist = 260 + Math.random() * 260;
-    const s = document.createElement('span');
-    s.className = 'shard'; s.innerHTML = '<b>J</b>';
-    s.style.clipPath = `polygon(${pts.map(q => q[0] + '% ' + q[1] + '%').join(',')})`;
-    s.style.setProperty('--sx', (cx / len * dist + (Math.random() - .5) * 120) + 'px');
-    s.style.setProperty('--sy', (cy / len * dist + (Math.random() - .5) * 120) + 'px');
-    s.style.setProperty('--sr', (Math.random() * 260 - 130) + 'deg');
-    tile.append(s);
-  });
+  const blocks = [...document.querySelectorAll('.hero-content > *, .hero-visual')];
+  blocks.forEach((el, k) => el.style.setProperty('--i', k));
 
   let ended = false;
   const finish = () => { if (ended) return; ended = true; root.classList.add('go', 'done'); intro.remove(); };
   const burst = () => {
     if (ended) return;
     const vx = innerWidth / 2, vy = innerHeight / 2;
-    document.querySelectorAll('.w, .hero-content > :not(h1):not(.split), .hero-visual').forEach(el => {
-      const r = el.getBoundingClientRect();
+    const rects = blocks.map(el => el.getBoundingClientRect());   // baca dulu, tulis kemudian
+    blocks.forEach((el, k) => {
+      const r = rects[k];
       el.style.setProperty('--dx', (vx - (r.left + r.width / 2)) + 'px');
       el.style.setProperty('--dy', (vy - (r.top + r.height / 2)) + 'px');
-      el.style.setProperty('--r', (Math.random() * 120 - 60) + 'deg');
+      el.style.setProperty('--r', (Math.random() * 60 - 30) + 'deg');
     });
     intro.classList.add('break');
     root.classList.add('go');
@@ -111,7 +62,7 @@ const demoData = {
   luma:     { title: 'CONTOH: Luma Space (Web Standar)',    file: 'demos/luma.html',     bar: '#fafafa', fg: '#0a0a0b', hi: '#0a0a0b' }
 };
 
-const DEMO_V = '6';  // naikkan angka ini kalau demo diubah, supaya cache browser tidak dipakai
+const DEMO_V = '7';  // naikkan angka ini kalau demo diubah, supaya cache browser tidak dipakai
 const demoSrc = key => demoData[key].file + '?phone=1&v=' + DEMO_V;
 
 function applyBar(screenEl, d) {
@@ -143,6 +94,8 @@ const modalScreen = document.getElementById('modalScreen');
 const mockupFrame = document.getElementById('mockupFrame');
 const mockupTitle = document.getElementById('mockupTitle');
 const mockupOpen = document.getElementById('mockupOpen');
+const modalLoad = document.getElementById('modalLoad');
+const LOAD_BAR = { bar: '#050506', fg: '#ffffff', hi: '#ffffff' };  // warna status bar saat layar loading (logo J)
 
 // skala HP menyesuaikan tinggi/lebar layar (layar iPhone 18 Pro Max = 440 x 956 pt)
 function fitModalPhone() {
@@ -158,12 +111,18 @@ function openPreview(key) {
   if (!d) return;
   mockupTitle.textContent = d.title;
   mockupOpen.href = d.file;
-  applyBar(modalScreen, d);
+  applyBar(modalScreen, LOAD_BAR);
+  modalLoad.classList.remove('hide');
+  mockupFrame.onload = () => {
+    if (mockupFrame.getAttribute('src') === 'about:blank') return;
+    setTimeout(() => { applyBar(modalScreen, d); modalLoad.classList.add('hide'); }, 250);
+  };
   mockupFrame.src = demoSrc(key);
   fitModalPhone();
   modal.classList.add('show');
   modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('lock');
+  heroState.modal = true; heroSync();
 }
 
 function closePreview() {
@@ -171,37 +130,85 @@ function closePreview() {
   modal.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('lock');
   mockupFrame.src = 'about:blank';
+  heroState.modal = false; heroSync();
 }
 
 window.addEventListener('resize', () => { if (modal.classList.contains('show')) fitModalPhone(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePreview(); });
 
 // ---------- Hero phone: ganti demo otomatis ----------
+// Iframe baru dimuat setelah intro selesai (supaya animasi huruf J tidak patah-patah),
+// dan dijeda (lewat postMessage) saat hero tidak terlihat / modal terbuka / tab disembunyikan.
 const heroFrame = document.getElementById('heroFrame');
 const heroScreen = heroFrame.closest('.iphone-screen');
+const heroLoad = document.getElementById('heroLoad');
 const heroDots = document.querySelectorAll('#heroDots .dot');
 const heroKeys = ['kinetix', 'noma', 'voltwash', 'luma'];
-let heroIndex = 0, heroTimer;
+const heroState = { view: true, modal: false };
+let heroIndex = 0, heroTimer, heroBooted = false;
 
+const heroRunning = () => heroState.view && !heroState.modal && !document.hidden;
+function heroPost() {
+  try { heroFrame.contentWindow.postMessage(heroRunning() ? 'jx:resume' : 'jx:pause', '*'); } catch (e) {}
+}
+let heroLoadSeq = 0;
+function loadHero(key) {
+  const id = ++heroLoadSeq;
+  applyBar(heroScreen, LOAD_BAR);
+  const reveal = () => {
+    if (id !== heroLoadSeq) return;       // sudah diganti demo lain
+    applyBar(heroScreen, demoData[key]);
+    heroFrame.style.opacity = 1;
+    heroLoad.classList.add('hide');
+    heroPost();
+  };
+  heroFrame.onload = () => {
+    // abaikan event load dari halaman kosong (about:blank) -> jangan buka layar sebelum demo benar-benar termuat
+    try { if (heroFrame.contentDocument && heroFrame.contentDocument.URL === 'about:blank') return; } catch (e) {}
+    setTimeout(reveal, 250);               // beri jeda supaya frame pertama demo sudah tergambar
+  };
+  setTimeout(reveal, 10000);               // pengaman: koneksi lambat tetap tidak membuat layar menggantung
+  heroFrame.src = demoSrc(key);
+}
 function showHero(i) {
   heroIndex = i;
-  const key = heroKeys[i];
   heroDots.forEach((d, n) => d.classList.toggle('active', n === i));
   heroFrame.style.opacity = 0;
-  setTimeout(() => {
-    applyBar(heroScreen, demoData[key]);
-    heroFrame.src = demoSrc(key);
-    heroFrame.onload = () => { heroFrame.style.opacity = 1; };
-  }, 220);
+  heroLoad.classList.remove('hide');
+  setTimeout(() => loadHero(heroKeys[i]), 220);
+}
+function startHero() {
+  clearInterval(heroTimer);
+  heroTimer = setInterval(() => showHero((heroIndex + 1) % heroKeys.length), 7000);
+}
+function heroSync() {
+  clearInterval(heroTimer);
+  if (heroBooted && heroRunning()) startHero();
+  heroPost();
 }
 heroFrame.style.transition = 'opacity .25s';
-applyBar(heroScreen, demoData.kinetix);
+heroFrame.style.opacity = 0;
 
-function startHero() { heroTimer = setInterval(() => showHero((heroIndex + 1) % heroKeys.length), 7000); }
 heroDots.forEach((dot, n) => dot.addEventListener('click', () => {
-  clearInterval(heroTimer); showHero(n); startHero();
+  clearInterval(heroTimer); showHero(n);
+  if (heroRunning()) startHero();
 }));
-startHero();
+
+function bootHero() {
+  if (heroBooted) return;
+  heroBooted = true;
+  loadHero('kinetix');
+  startHero();
+}
+const rootEl = document.documentElement;
+if (rootEl.classList.contains('has-intro') && !rootEl.classList.contains('done')) {
+  const mo = new MutationObserver(() => {
+    if (rootEl.classList.contains('done')) { mo.disconnect(); bootHero(); }
+  });
+  mo.observe(rootEl, { attributes: true, attributeFilter: ['class'] });
+} else {
+  bootHero();
+}
 
 // ---------- Tilt 3D halus untuk HP di hero ----------
 const tiltWrap = document.getElementById('tiltWrap');
@@ -332,12 +339,12 @@ if (matchMedia('(hover: hover)').matches) {
   // parallax blob latar + marquee yang ikut ngebut saat scroll cepat
   const blobs = [...document.querySelectorAll('.bgfx .bl')], speeds = [.14, -.1, .2];
   const track = document.querySelector('.marquee-track');
-  let last = scrollY, vel = 0, tick = false;
+  let last = scrollY, vel = 0, tick = false, an;
   function frame() {
     tick = false;
     blobs.forEach((b, i) => { b.style.transform = `translateY(${-scrollY * speeds[i % 3]}px)`; });
     vel += (Math.abs(scrollY - last) - vel) * .2; last = scrollY;
-    const an = track && track.getAnimations && track.getAnimations()[0];
+    an = an || (track && track.getAnimations && track.getAnimations()[0]);
     if (an) an.playbackRate = 1 + Math.min(vel * .35, 6);
     if (vel > .05) requestAnimationFrame(frame), tick = true;
   }
@@ -363,15 +370,19 @@ if (matchMedia('(hover: hover)').matches) {
 })();
 
 
-// ---------- Performa: hero demo & animasi berhenti saat tidak terlihat ----------
+// ---------- Performa: hero demo berhenti saat tidak terlihat ----------
 (function () {
   const vis = document.querySelector('.hero-visual');
-  if (!vis || !('IntersectionObserver' in window)) return;
-  let inView = true;
-  const sync = () => {
-    clearInterval(heroTimer);
-    if (inView && !document.hidden) startHero();
-  };
-  new IntersectionObserver(es => { inView = es[0].isIntersecting; sync(); }, { rootMargin: '80px' }).observe(vis);
-  document.addEventListener('visibilitychange', sync);
+  if (vis && 'IntersectionObserver' in window) {
+    new IntersectionObserver(es => { heroState.view = es[0].isIntersecting; heroSync(); }, { rootMargin: '80px' }).observe(vis);
+  }
+  document.addEventListener('visibilitychange', heroSync);
+})();
+
+
+// ---------- Performa: animasi infinite dijeda saat elemennya di luar layar ----------
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('anim-off', !e.isIntersecting)), { rootMargin: '120px' });
+  document.querySelectorAll('.hero, .marquee, .silver-text, .icon-box, .price-card.featured, .cta-box, .btn-primary, .btn-nav, .float-chip, .tilt-wrap').forEach(el => io.observe(el));
 })();
