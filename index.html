@@ -9,8 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+  <link rel="stylesheet" href="style.css?v=2">
   <script>(function(){var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.add('go','done');var i=document.getElementById('intro');if(i)i.remove()},8000)}})()</script>
 </head>
 <body>
@@ -76,7 +78,8 @@
                 <div class="iphone-screen">
                   <div class="statusbar"><span>9:41</span><span class="sb-icons"><i class="fas fa-signal"></i><i class="fas fa-wifi"></i><i class="fas fa-battery-full"></i></span></div>
                   <div class="island"></div>
-                  <iframe id="heroFrame" title="Preview demo" loading="lazy" src="demos/kinetix.html?phone=1&v=6"></iframe>
+                  <div class="screen-load" id="heroLoad"><b>J</b></div>
+                  <iframe id="heroFrame" title="Preview demo" style="opacity:0"></iframe>
                   <div class="home-ind"></div>
                 </div>
               </div>
@@ -334,6 +337,7 @@
             <div class="iphone-screen" id="modalScreen">
               <div class="statusbar"><span>9:41</span><span class="sb-icons"><i class="fas fa-signal"></i><i class="fas fa-wifi"></i><i class="fas fa-battery-full"></i></span></div>
               <div class="island"></div>
+              <div class="screen-load" id="modalLoad"><b>J</b></div>
               <iframe id="mockupFrame" title="Preview demo" src="about:blank"></iframe>
               <div class="home-ind"></div>
             </div>
@@ -350,6 +354,6 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
