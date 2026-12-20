@@ -10,7 +10,7 @@
     * { margin:0; padding:0; box-sizing:border-box; }
     html { scroll-behavior:smooth; }
     body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:40px; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
-    header { position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:16px 6%; background:rgba(250,250,250,.85); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+    header { position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:16px 6%; background:rgba(250,250,250,.95); border-bottom:1px solid var(--line); }
     header strong { font-size:1.05rem; letter-spacing:-.02em; }
     header strong i { font-family:'Instrument Serif',serif; font-weight:400; }
     .tag { background:#ede9fe; color:#5b21b6; padding:5px 11px; border-radius:99px; font-size:10px; font-weight:800; letter-spacing:.1em; }
@@ -74,9 +74,9 @@
     .sz:hover, .sl:not(:disabled):hover, .chip:hover { transform:translateY(-2px); }
     .btn:hover, .bar-in a:hover, .res a:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.22); }
     @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
-    h1 em { background-size:200% 100%; animation:dSheen 6s linear infinite; }
+    h1 em { background-size:200% 100%; animation:dSheen 6s steps(144) infinite; }
     .tile { transition:transform .5s cubic-bezier(.2,.8,.2,1); } .tile:hover { transform:scale(1.03) translateY(-3px); }
-    .t1 { background-size:140% 140%; animation:dDrift 9s ease-in-out infinite alternate; }
+    .t1 { background-size:140% 140%; animation:dDrift 9s steps(90) infinite alternate; }
   
 /* === Janis Dev: pro layer === */
 .jx-prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;background:var(--jac);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
@@ -189,7 +189,7 @@ document.querySelectorAll('.jx-ba input').forEach(i=>i.addEventListener('input',
 @keyframes jxg{to{translate:48px 48px}}
 .jxbg .sc{position:absolute;left:0;right:0;height:140px;animation:jxs 7s linear infinite}
 @keyframes jxs{from{top:-160px}to{top:100%}}
-</style><div class="jxbg" id="jxbg" aria-hidden="true"><i class="bl" style="background:#4f46e5;width:380px;height:380px;top:-120px;left:-100px;opacity:0.2;animation-delay:-0s;animation-duration:16s"></i><i class="bl" style="background:#c9ccd3;width:340px;height:340px;top:30%;left:60%;opacity:0.5;animation-delay:-5s;animation-duration:20s"></i><i class="bl" style="background:#a5b4fc;width:300px;height:300px;top:70%;left:-60px;opacity:0.35;animation-delay:-10s;animation-duration:24s"></i><i class="bl" style="background:#fbcfe8;width:260px;height:260px;top:55%;left:30%;opacity:0.3;animation-delay:-15s;animation-duration:28s"></i><div class="gr" style="background-image:radial-gradient(rgba(10,10,11,.13) 1px,transparent 1px);background-size:26px 26px"></div></div><style>
+</style><div class="jxbg" id="jxbg" aria-hidden="true"><i class="bl" style="--c:#4f46e5;width:380px;height:380px;top:-120px;left:-100px;opacity:0.2;animation-delay:-0s;animation-duration:16s"></i><i class="bl" style="--c:#c9ccd3;width:340px;height:340px;top:30%;left:60%;opacity:0.5;animation-delay:-5s;animation-duration:20s"></i><i class="bl" style="--c:#a5b4fc;width:300px;height:300px;top:70%;left:-60px;opacity:0.35;animation-delay:-10s;animation-duration:24s"></i><i class="bl" style="--c:#fbcfe8;width:260px;height:260px;top:55%;left:30%;opacity:0.3;animation-delay:-15s;animation-duration:28s"></i><div class="gr" style="background-image:radial-gradient(rgba(10,10,11,.13) 1px,transparent 1px);background-size:26px 26px"></div></div><style>
 .jxs{opacity:0;scale:.93;filter:blur(5px);animation:none!important;transition:opacity .8s ease,scale .9s cubic-bezier(.16,1,.3,1),filter .8s ease,padding .25s,box-shadow .3s,border-color .25s,background .25s}
 .jxs.in{opacity:1;scale:1;filter:none}
 @media (prefers-reduced-motion:reduce){.jxs{opacity:1;scale:1;filter:none}}
@@ -202,12 +202,12 @@ mark(document);
 const bl=[...document.querySelectorAll('.jxbg .bl')];if(bl.length){let t=0;addEventListener('scroll',()=>{if(t)return;t=1;requestAnimationFrame(()=>{t=0;bl.forEach((b,i)=>b.style.transform='translateY('+(-scrollY*[.12,-.09,.16,-.06][i%4])+'px)')})},{passive:true})}
 })();</script><style>
 /* perf: blur raksasa -> mask gradien, blend mode berat dimatikan, animasi dijeda saat tidak terlihat */
-.jxbg .bl,.fx .blob{filter:none!important;mix-blend-mode:normal!important;-webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent);zoom:1.35;will-change:translate}
+.jxbg .bl,.fx .blob{filter:none!important;mix-blend-mode:normal!important;background-image:radial-gradient(closest-side,var(--c),transparent);zoom:1.35;will-change:translate}
 .fx .grain{mix-blend-mode:normal!important;opacity:.045!important;will-change:translate}
 .jxbg,.fx{contain:strict}
 html.jx-off *,html.jx-off *::before,html.jx-off *::after{animation-play-state:paused!important}
 </style>
-<script>(function(){if(!('IntersectionObserver'in window))return;const h=document.documentElement;new IntersectionObserver(function(es){h.classList.toggle('jx-off',!es[0].isIntersecting)}).observe(document.body)})();</script><div id="demoToast" role="status" style="position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:#111;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:12px 18px;border-radius:99px;box-shadow:0 12px 40px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;z-index:9999;max-width:88%;text-align:center">Ini hanya contoh. Tombol ini tidak terhubung ke WhatsApp.</div>
+<style>.jx-pz,.jx-pz *{animation-play-state:paused!important}</style><script>(function(){const h=document.documentElement;addEventListener('message',function(e){if(e.source!==parent||parent===window)return;if(e.data==='jx:pause'||e.data==='jx:resume'){const p=e.data==='jx:pause';h.classList.toggle('jx-off',p);window.__jxPaused=p}});if('IntersectionObserver'in window){const io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('jx-pz',!e.isIntersecting)})},{rootMargin:'120px'});document.querySelectorAll('.ap-ph,.jx-logos>div').forEach(function(el){io.observe(el)})}})();</script><div id="demoToast" role="status" style="position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:#111;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:12px 18px;border-radius:99px;box-shadow:0 12px 40px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;z-index:9999;max-width:88%;text-align:center">Ini hanya contoh. Tombol ini tidak terhubung ke WhatsApp.</div>
   <script>
     // Demo: semua link WhatsApp dinonaktifkan (tidak membuka WA siapa pun)
     (function () {
