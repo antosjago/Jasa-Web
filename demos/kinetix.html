@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>CONTOH — Kentang Kopi (Web + 3D)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#17100c; --s:#201611; --b:#3a2a20; --t:#fbf3e4; --m:#a8957f; --ac:#f4b73a; --red:#d9432b; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; background:var(--bg); }
+    body { font-family:'Space Grotesk',system-ui,sans-serif; background:transparent; color:var(--t); overflow-x:hidden; padding-bottom:110px; -webkit-font-smoothing:antialiased; }
+
+    .fx { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+    .blob { position:absolute; border-radius:50%; filter:blur(80px); opacity:.4; mix-blend-mode:screen; animation:blob 16s ease-in-out infinite alternate; }
+    .b1 { width:340px; height:340px; background:#b45309; top:-90px; left:-110px; }
+    .b2 { width:300px; height:300px; background:#b91c1c; top:34%; right:-130px; animation-delay:-5s; animation-duration:20s; opacity:.3; }
+    .b3 { width:320px; height:320px; background:#ca8a04; bottom:-110px; left:12%; animation-delay:-9s; opacity:.28; }
+    @keyframes blob { to { translate:60px 90px; scale:1.25; } }
+    .floor { position:absolute; left:-50%; right:-50%; bottom:-6%; height:50%; transform:perspective(420px) rotateX(64deg); transform-origin:50% 100%;
+      background:repeating-conic-gradient(rgba(244,183,58,.11) 0 25%, transparent 0 50%) 0 0/84px 84px;
+      -webkit-mask-image:linear-gradient(to top,#000,transparent 88%); mask-image:linear-gradient(to top,#000,transparent 88%); }
+    .grain { position:absolute; inset:-50%; opacity:.08; mix-blend-mode:overlay; animation:grain 1s steps(5) infinite;
+      background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+    @keyframes grain { 20% { translate:-3% 2%; } 40% { translate:2% -4%; } 60% { translate:-4% -2%; } 80% { translate:3% 4%; } }
+
+    .topbar { position:sticky; top:0; z-index:20; display:flex; justify-content:space-between; align-items:center; padding:16px 6%; background:rgba(23,16,12,.75); backdrop-filter:blur(14px); border-bottom:1px solid var(--b); }
+    .topbar strong { letter-spacing:.24em; font-size:.85rem; }
+    .topbar strong i { font-style:normal; color:var(--ac); }
+    .tag { border:1px solid #5a4231; color:var(--ac); font-size:10px; font-weight:700; letter-spacing:.14em; padding:5px 10px; border-radius:99px; }
+
+    .marquee { overflow:hidden; border-bottom:1px solid var(--b); background:rgba(32,22,17,.7); }
+    .marquee div { display:flex; gap:36px; width:max-content; padding:10px 0; animation:slide 22s linear infinite; font-size:11px; letter-spacing:.3em; color:var(--m); white-space:nowrap; }
+    @keyframes slide { to { transform:translateX(-50%); } }
+
+    .hero { max-width:1100px; margin:auto; padding:40px 6% 10px; display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:20px; align-items:center; }
+    .drop { color:var(--ac); font-size:12px; letter-spacing:.26em; }
+    h1 { font-size:clamp(3.2rem,15vw,6.4rem); line-height:.9; letter-spacing:-.04em; margin:14px 0 18px; color:transparent; -webkit-text-stroke:1px var(--t); }
+    h1 b { color:var(--ac); -webkit-text-stroke:0; }
+    .lead { color:var(--m); line-height:1.6; margin-bottom:24px; max-width:420px; font-size:.95rem; }
+    .btn { display:inline-block; background:var(--ac); color:#17100c; padding:14px 24px; border-radius:99px; font-weight:700; text-decoration:none; font-size:.9rem; transition:transform .2s, box-shadow .25s; }
+    .btn:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.35); }
+
+    .stage { position:relative; height:430px; display:grid; place-items:center; touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none; }
+    .stage:active { cursor:grabbing; }
+    .stage canvas { position:absolute; inset:0; width:100%; height:100%; z-index:2; }
+    .halo { position:absolute; width:330px; height:330px; border-radius:50%; background:radial-gradient(closest-side,rgba(244,183,58,.32),rgba(217,67,43,.1) 62%,transparent); animation:halo 4.5s ease-in-out infinite; }
+    @keyframes halo { 50% { transform:scale(1.12); opacity:.75; } }
+    .ring { position:absolute; border-radius:50%; border:1px dashed rgba(244,183,58,.28); animation:spin 40s linear infinite; }
+    .r1 { width:330px; height:330px; } .r2 { width:410px; height:410px; border-style:dotted; opacity:.55; animation-direction:reverse; animation-duration:60s; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .shadow { position:absolute; bottom:62px; width:220px; height:24px; opacity:.6; border-radius:50%; background:radial-gradient(closest-side,rgba(0,0,0,.8),transparent); filter:blur(4px); z-index:1; }
+    .cap { position:absolute; top:6px; left:0; right:0; z-index:3; text-align:center; pointer-events:none; }
+    .cap b { display:block; font-size:1.05rem; } .cap span { color:var(--ac); font-size:.85rem; font-weight:700; }
+    .hint { position:absolute; bottom:64px; z-index:3; font-size:11px; color:var(--m); letter-spacing:.08em; display:flex; gap:8px; align-items:center; pointer-events:none; transition:opacity .5s; animation:nudge 2.4s ease-in-out infinite; }
+    .hint.off { opacity:0; }
+    @keyframes nudge { 50% { translate:8px 0; } }
+    .swatches { position:absolute; bottom:6px; z-index:4; display:flex; gap:12px; align-items:center; }
+    .swatches button { width:26px; height:26px; border-radius:50%; border:2px solid transparent; outline:1px solid #5a4231; outline-offset:2px; cursor:pointer; background:var(--c); transition:transform .25s, outline-color .25s; }
+    .swatches button:hover { transform:scale(1.15); }
+    .swatches button:focus-visible { outline-color:var(--ac); }
+    .swatches button.sel { outline-color:#fff; transform:scale(1.12); }
+    .swatches small { color:var(--m); font-size:11px; min-width:72px; }
+    .stage.nofx::after { content:"☕"; font-size:7rem; z-index:2; }
+
+    .sec { max-width:1100px; margin:auto; padding:36px 6% 0; }
+    .sec h3 { font-size:.8rem; letter-spacing:.3em; color:var(--m); font-weight:500; margin-bottom:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
+    .p { display:flex; align-items:center; gap:16px; background:rgba(32,22,17,.65); backdrop-filter:blur(12px); border:1px solid var(--b); border-radius:20px; padding:14px; cursor:pointer; transition:.25s; text-align:left; color:inherit; font-family:inherit; }
+    .p:hover { border-color:#6b4f3a; }
+    .p.sel { border-color:var(--ac); background:rgba(48,32,22,.75); }
+    .sw { width:70px; height:70px; border-radius:14px; display:grid; place-items:center; font-size:1.9rem; background:linear-gradient(145deg,#3a281c,#17100c); border:1px solid #4a3527; flex:none; }
+    .p b { display:block; font-size:.98rem; } .p small { color:var(--m); }
+    .p em { display:block; font-style:normal; color:var(--ac); margin-top:4px; font-size:.9rem; font-weight:700; }
+    .sizes { display:flex; gap:8px; }
+    .sz { min-width:64px; padding:0 14px; height:42px; border-radius:12px; border:1px solid #5a4231; background:rgba(32,22,17,.6); color:var(--t); font-family:inherit; font-weight:700; cursor:pointer; transition:transform .2s, background .25s, color .25s; }
+    .sz:hover { transform:translateY(-2px); }
+    .sz.sel { background:var(--ac); color:#17100c; border-color:var(--ac); }
+
+    .bar { position:fixed; left:0; right:0; bottom:0; z-index:30; padding:14px 6% 30px; background:linear-gradient(0deg,#17100c 65%,transparent); }
+    .bar-in { max-width:560px; margin:auto; display:flex; align-items:center; gap:12px; background:var(--t); color:#17100c; border-radius:99px; padding:8px 8px 8px 22px; box-shadow:0 10px 40px rgba(0,0,0,.6); }
+    .bar-in span { flex:1; font-weight:700; font-size:.85rem; line-height:1.2; }
+    .bar-in small { display:block; color:#6b5846; font-weight:500; }
+    .bar-in a { background:#17100c; color:var(--ac); text-decoration:none; font-weight:700; font-size:.85rem; padding:12px 18px; border-radius:99px; }
+
+    .viewer { position:fixed; inset:0; z-index:60; display:none; }
+    .viewer.show { display:block; }
+    .v-back { position:absolute; inset:0; background:rgba(0,0,0,.78); backdrop-filter:blur(10px); animation:vfade .3s; }
+    .v-sheet { position:absolute; left:0; right:0; bottom:0; max-height:94%; overflow:auto; background:linear-gradient(180deg,#241811,#17100c); border-top:1px solid #4a3527; border-radius:28px 28px 0 0; padding:18px 6% 34px; animation:sheet .5s cubic-bezier(.2,.8,.2,1); }
+    .v-close { position:absolute; top:14px; right:16px; z-index:6; width:36px; height:36px; border-radius:50%; border:1px solid #5a4231; background:rgba(32,22,17,.85); color:#fff; font-size:15px; cursor:pointer; }
+    .v-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:6px; }
+    .v-order { display:block; margin-top:18px; text-align:center; background:var(--ac); color:#17100c; text-decoration:none; font-weight:700; padding:15px; border-radius:99px; }
+    .viewer .stage { height:min(470px,58vh); }
+    @keyframes vfade { from { opacity:0; } }
+    @keyframes sheet { from { transform:translateY(100%); } }
+    @keyframes dUp { from { opacity:0; transform:translateY(24px); } }
+    .hero > *, .sec { animation:dUp .95s cubic-bezier(.2,.8,.2,1) backwards; }
+    .hero > :nth-child(2) { animation-delay:.2s; }
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+  
+/* === Janis Dev: pro layer === */
+.jx-prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;background:var(--jac);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+.jx{--jbg:#000;--jfg:#fff;--jm:#999;--jcard:#111;--jline:#333;--jac:#fa0;--jon:#000;color:var(--jfg);font-family:inherit}
+.jx-w{max-width:1000px;margin:64px auto 0;padding:0 6%}
+.jx-k{font-size:11px;letter-spacing:.25em;font-weight:700;color:var(--jac);text-transform:uppercase}
+.jx h2{font-family:var(--jhf,inherit);font-weight:var(--jhw,700);font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.1;letter-spacing:-.02em;margin:8px 0 20px}
+.jx-r{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}.jx-r.in{opacity:1;transform:none}
+.jx-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+.jx-st{background:var(--jcard);border:1px solid var(--jline);border-radius:20px;padding:20px 16px;position:relative;overflow:hidden}
+.jx-st::before{content:"";position:absolute;inset:0;background:radial-gradient(120px circle at 0 0,var(--jac),transparent);opacity:.12}
+.jx-st b{display:block;font-family:var(--jhf,inherit);font-size:2rem;line-height:1;letter-spacing:-.03em;position:relative}
+.jx-st small{color:var(--jm);font-size:.78rem;position:relative}
+.jx-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.jx-sp{background:var(--jcard);border:1px solid var(--jline);border-radius:20px;padding:20px;transition:transform .3s,border-color .3s}
+.jx-sp:hover{transform:translateY(-4px);border-color:var(--jac)}
+.jx-sp i{font-style:normal;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--jac);color:var(--jon);font-weight:800;margin-bottom:12px}
+.jx-sp b{display:block;margin-bottom:4px}.jx-sp small{color:var(--jm);line-height:1.5;display:block}
+.jx-t{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}.jx-t::-webkit-scrollbar{display:none}
+.jx-tc{flex:0 0 min(300px,82%);scroll-snap-align:start;background:var(--jcard);border:1px solid var(--jline);border-radius:22px;padding:20px}
+.jx-tc .s{color:var(--jac);letter-spacing:2px;font-size:.85rem}.jx-tc p{margin:10px 0 16px;line-height:1.6;font-size:.92rem}
+.jx-tc div{display:flex;align-items:center;gap:10px;font-size:.82rem}.jx-tc div span{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--jac),var(--jline));display:grid;place-items:center;font-weight:800;color:var(--jon)}.jx-tc small{display:block;color:var(--jm)}
+.jx details{background:var(--jcard);border:1px solid var(--jline);border-radius:16px;margin-bottom:10px;transition:border-color .25s}
+.jx details[open]{border-color:var(--jac)}.jx summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:700;font-size:.92rem;display:flex;justify-content:space-between;gap:10px}
+.jx summary::-webkit-details-marker{display:none}.jx summary::after{content:"+";color:var(--jac);font-size:1.3rem;line-height:1;transition:transform .3s}.jx details[open] summary::after{transform:rotate(45deg)}
+.jx details p{padding:0 18px 16px;color:var(--jm);line-height:1.65;font-size:.88rem}
+.jx-f{margin-top:70px;padding:34px 6% 150px;border-top:1px solid var(--jline);text-align:center;color:var(--jm);font-size:.8rem;line-height:1.8}
+.jx-f strong{display:block;color:var(--jfg);font-family:var(--jhf,inherit);font-size:1.3rem;margin-bottom:6px}
+.jx-f nav{all:unset;display:flex;justify-content:center;gap:18px;margin:12px 0;flex-wrap:wrap}.jx-f nav a{color:var(--jfg);text-decoration:none;opacity:.8}
+.jx-ba{position:relative;height:240px;border-radius:24px;overflow:hidden;border:1px solid var(--jline);--p:50%;user-select:none;touch-action:pan-y}
+.jx-ba>div{position:absolute;inset:0;display:grid;place-items:center;font-size:4rem}
+.jx-ba .a{background:radial-gradient(circle at 70% 20%,#9ff5d6,#0f5c47 60%,#04110d);box-shadow:inset 0 0 80px rgba(52,227,166,.4)}
+.jx-ba .b{background:linear-gradient(135deg,#4b4338,#2b261f);clip-path:inset(0 calc(100% - var(--p)) 0 0);filter:saturate(.5)}
+.jx-ba .b::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 70%,rgba(90,70,40,.7),transparent 40%),radial-gradient(circle at 60% 30%,rgba(60,50,30,.6),transparent 35%)}
+.jx-ba em{position:absolute;bottom:12px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.14em;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;z-index:2}
+.jx-ba .a em{right:12px}.jx-ba .b em{left:12px}
+.jx-ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:4}
+.jx-ba .h{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:#fff;z-index:3;pointer-events:none}.jx-ba .h::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;color:#04110d;display:grid;place-items:center;font-weight:800}
+.jx-logos{display:flex;gap:30px;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.jx-logos div{display:flex;gap:40px;animation:jxm 20s linear infinite;font-family:var(--jhf,inherit);font-size:1.5rem;color:var(--jm)}@keyframes jxm{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.jx-r{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+  <div class="fx" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><div class="floor"></div><div class="grain"></div></div>
+
+  <div class="topbar"><strong>KENTANG<i> KOPI</i></strong><span class="tag">CONTOH • WEB + 3D</span></div>
+  <div class="marquee"><div id="mq"></div></div>
+
+  <section class="hero">
+    <div>
+      <span class="drop">BUKA SETIAP HARI • 08.00–22.00</span>
+      <h1>NGOPI<br><b>NGEMIL</b></h1>
+      <p class="lead">Kopi dan kentang goreng yang bisa kamu putar 360° sebelum pesan. Pilih rasa dan saus, lalu pesan langsung lewat WhatsApp.</p>
+      <a class="btn" href="#menu">Lihat Menu</a>
+    </div>
+    <div id="heroSlot">
+    <div class="stage" id="stage">
+      <div class="halo"></div><div class="ring r1"></div><div class="ring r2"></div>
+      <div class="shadow"></div>
+      <canvas id="gl"></canvas>
+      <div class="cap"><b id="capN">Caramel Latte</b><span id="capP"></span></div>
+      <div class="hint" id="hint">Geser untuk memutar <span>⟷</span></div>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="sec" id="menu">
+    <h3>MENU FAVORIT</h3>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="sec">
+    <h3>UKURAN</h3>
+    <div class="sizes" id="sizes"></div>
+  </section>
+
+  <div class="bar"><div class="bar-in">
+    <span id="sel">Caramel Latte<small id="selSub">Reguler</small></span>
+    <a id="wa" href="#" target="_blank">Pesan via WA</a>
+  </div></div>
+
+  <div class="viewer" id="viewer" aria-hidden="true">
+    <div class="v-back" id="vBack"></div>
+    <div class="v-sheet">
+      <button class="v-close" id="vClose" aria-label="Tutup">✕</button>
+      <div id="vSlot"></div>
+      <div class="v-row"><small style="color:var(--m)">Ukuran</small><div class="sizes" id="vSizes"></div></div>
+      <a class="v-order" id="vWa" href="#" target="_blank">Pesan via WA</a>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const WA = '';
+    const drinks = [
+      { n: 'Caramel Latte', c: '#c8935c' }, { n: 'Mocha', c: '#6a3f2c' },
+      { n: 'Matcha Latte',  c: '#8db36a' }, { n: 'Taro Latte', c: '#b79ad4' }
+    ];
+    const sauces = [
+      { n: 'Saus Tomat', c: '#c8321f' }, { n: 'Saus Keju', c: '#f0a82a' },
+      { n: 'Saus BBQ',   c: '#5a2a17' }, { n: 'Mayo',      c: '#f3ead0' }
+    ];
+    const items = [
+      { n: 'Latte Hangat',    p: 28000, e: '☕', t: 'Ketuk untuk lihat 3D', g: 'cup',   o: drinks, ol: 'Rasa' },
+      { n: 'Kentang Goreng',  p: 22000, e: '🍟', t: 'Ketuk untuk lihat 3D', g: 'fries', o: sauces, ol: 'Saus' },
+      { n: 'Paket Ngopi + Ngemil', p: 45000, e: '🍽️', t: 'Ketuk untuk lihat 3D', g: 'combo', o: drinks, ol: 'Rasa' }
+    ];
+    const sizeNames = ['Reguler', 'Large'];
+    const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+    let cur = 0, size = 0, opt = [0, 0, 0];
+
+    document.getElementById('mq').innerHTML = Array(16).fill('<span>KENTANG KOPI ✦ SEDUH &amp; GORENG ✦ FRESH SETIAP HARI</span>').join('');
+    const grid = document.getElementById('grid');
+    grid.innerHTML = items.map((it, i) => `
+      <button class="p ${i === 0 ? 'sel' : ''}" data-i="${i}">
+        <div class="sw">${it.e}</div>
+        <div><b>${it.n}</b><small>${it.t}</small><em>${rp(it.p)}</em></div>
+      </button>`).join('');
+    const sizesEls = [document.getElementById('sizes'), document.getElementById('vSizes')];
+    const drawSizes = () => sizesEls.forEach(el => el.innerHTML = sizeNames.map((x, i) => `<button class="sz ${i === size ? 'sel' : ''}" data-i="${i}">${x}</button>`).join(''));
+    drawSizes();
+    sizesEls.forEach(el => el.addEventListener('click', e => { const b = e.target.closest('.sz'); if (!b) return; size = +b.dataset.i; drawSizes(); update(); if (window.setSize) setSize(size); }));
+    const swEl = document.getElementById('swatches');
+    function drawSwatches() {
+      const it = items[cur];
+      swEl.innerHTML = it.o.map((c, i) => `<button class="${i === opt[cur] ? 'sel' : ''}" style="--c:${c.c}" data-i="${i}" aria-label="${c.n}"></button>`).join('') + '<small id="colName"></small>';
+    }
+
+    function update() {
+      const it = items[cur], o = it.o[opt[cur]];
+      document.getElementById('sel').firstChild.textContent = it.n;
+      document.getElementById('selSub').textContent = `${o.n} • ${sizeNames[size]} • ${rp(it.p + size * 5000)}`;
+      document.getElementById('capN').textContent = it.n;
+      document.getElementById('capP').textContent = rp(it.p + size * 5000);
+      document.getElementById('colName').textContent = o.n;
+      const msg = `Halo mau pesan ${it.n} (${it.ol} ${o.n}) ukuran ${sizeNames[size]} (${rp(it.p + size * 5000)}) dari Kentang Kopi. Mau Web + 3D seperti ini.`;
+      const link = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+      document.getElementById('wa').href = link; document.getElementById('vWa').href = link;
+    }
+    function pick() { drawSwatches(); update(); if (window.setItem) { setItem(items[cur].g); setOption(opt[cur]); setSize(size); } }
+    grid.addEventListener('click', e => {
+      const b = e.target.closest('.p'); if (!b) return;
+      cur = +b.dataset.i;
+      grid.querySelectorAll('.p').forEach(x => x.classList.toggle('sel', x === b));
+      pick(); openViewer();
+    });
+    swEl.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      opt[cur] = +b.dataset.i;
+      swEl.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
+      update(); if (window.setOption) setOption(opt[cur]);
+    });
+    drawSwatches(); update();
+
+    const viewerEl = document.getElementById('viewer'), stageEl = () => document.getElementById('stage');
+    function openViewer() { document.getElementById('vSlot').appendChild(stageEl()); viewerEl.classList.add('show'); viewerEl.setAttribute('aria-hidden', 'false'); }
+    function closeViewer() { document.getElementById('heroSlot').appendChild(stageEl()); viewerEl.classList.remove('show'); viewerEl.setAttribute('aria-hidden', 'true'); }
+    document.getElementById('vClose').onclick = closeViewer;
+    document.getElementById('vBack').onclick = closeViewer;
+    addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
+
+    // ================= 3D: gelas kopi & kentang goreng (Three.js) =================
+    (function () {
+      const stage = document.getElementById('stage');
+      if (!window.THREE) { stage.classList.add('nofx'); return; }
+      const T = THREE, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let renderer;
+      try { renderer = new T.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, alpha: true }); }
+      catch (e) { stage.classList.add('nofx'); return; }
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.outputEncoding = T.sRGBEncoding;
+      renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+
+      const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, .1, 50); camera.position.set(0, 0, 7.4);
+      scene.add(new T.HemisphereLight(0xfff1dc, 0x4a3426, 1.0));
+      const key = new T.DirectionalLight(0xfff0d8, 1.5); key.position.set(3, 5, 4); scene.add(key);
+      const rim = new T.DirectionalLight(0xffb36b, 1.1); rim.position.set(-4, 2, -3); scene.add(rim);
+      const fill = new T.DirectionalLight(0xffffff, .35); fill.position.set(-3, -1, 4); scene.add(fill);
+
+      // ---------- bahan ----------
+      const lin = hex => new T.Color(hex).convertSRGBToLinear();
+      const mat = (hex, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: lin(hex), roughness: .5, metalness: 0 }, o));
+      const ceramic = mat('#fbf7ee', { roughness: .22, side: T.DoubleSide });
+      const cArt = document.createElement('canvas'); cArt.width = cArt.height = 256;
+      const texArt = new T.CanvasTexture(cArt); texArt.encoding = T.sRGBEncoding; texArt.anisotropy = 8;
+      const coffee = new T.MeshStandardMaterial({ map: texArt, roughness: .3 });
+      const sauceMat = mat('#c8321f', { roughness: .35 });
+      const bowlMat = mat('#fbf7ee', { roughness: .3, side: T.DoubleSide });
+
+      // gambar permukaan minuman + latte art (rosetta)
+      function drawArt(c) {
+        const x = cArt.getContext('2d'), S = 256;
+        x.fillStyle = c; x.fillRect(0, 0, S, S);
+        const g = x.createRadialGradient(128, 128, 40, 128, 128, 140); g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(1, 'rgba(0,0,0,.38)');
+        x.fillStyle = g; x.fillRect(0, 0, S, S);
+        x.fillStyle = 'rgba(250,238,216,.96)';
+        for (let i = 0; i < 6; i++) { x.beginPath(); x.ellipse(128, 70 + i * 22, 62 - i * 7.5, 15, 0, 0, Math.PI * 2); x.fill(); }
+        x.beginPath(); x.ellipse(128, 70 + 5 * 22 + 22, 9, 22, 0, 0, Math.PI * 2); x.fill();
+        x.strokeStyle = c; x.lineWidth = 3.4; x.lineCap = 'round';
+        x.beginPath(); x.moveTo(128, 52); x.lineTo(128, 206); x.stroke();
+        texArt.needsUpdate = true;
+      }
+
+      // ---------- gelas kopi (cangkir keramik + tatakan + gagang) ----------
+      function makeCup() {
+        const g = new T.Group(), V = (a, b) => new T.Vector2(a, b);
+        const cup = new T.LatheGeometry([V(0, .02), V(.36, .02), V(.4, .05), V(.44, .14), V(.6, .5), V(.7, .92), V(.72, 1.02), V(.7, 1.04), V(.67, 1.02), V(.65, .95), V(.57, .5), V(.34, .22), V(0, .17)], 72);
+        g.add(new T.Mesh(cup, ceramic));
+        const sau = new T.LatheGeometry([V(0, -.02), V(.7, -.02), V(.95, .04), V(1.18, .13), V(1.22, .15), V(1.19, .15), V(.98, .1), V(.62, .06), V(0, .06)], 72);
+        g.add(new T.Mesh(sau, ceramic));
+        const liq = new T.Mesh(new T.CircleGeometry(.66, 64), coffee); liq.rotation.x = -Math.PI / 2; liq.position.y = .9; g.add(liq);
+        const h = new T.Mesh(new T.TorusGeometry(.27, .06, 20, 40, Math.PI * 1.15), ceramic);
+        h.position.set(.7, .56, 0); h.rotation.z = -Math.PI * .58; g.add(h);
+        return g;
+      }
+
+      // ---------- kentang goreng (box kertas + batang kentang + saus) ----------
+      function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      const cBox = document.createElement('canvas'); cBox.width = 256; cBox.height = 256;
+      { const x = cBox.getContext('2d'); x.fillStyle = '#d9432b'; x.fillRect(0, 0, 256, 256);
+        x.fillStyle = 'rgba(255,240,214,.95)'; x.fillRect(0, 0, 256, 34);
+        x.fillStyle = '#d9432b'; for (let i = 0; i < 16; i++) { x.beginPath(); x.arc(8 + i * 16, 34, 7, 0, Math.PI * 2); x.fill(); }
+        x.fillStyle = 'rgba(255,240,214,.9)'; for (let r = 0; r < 4; r++) for (let i = 0; i < 8; i++) { x.beginPath(); x.arc(16 + i * 32 + (r % 2) * 16, 100 + r * 40, 6, 0, Math.PI * 2); x.fill(); } }
+      const texBox = new T.CanvasTexture(cBox); texBox.encoding = T.sRGBEncoding; texBox.anisotropy = 8;
+      const boxMat = new T.MeshStandardMaterial({ map: texBox, roughness: .7, side: T.DoubleSide });
+      function makeFries(withDip) {
+        const g = new T.Group(), rnd = rng(7);
+        const box = new T.Mesh(new T.CylinderGeometry(.66, .48, .9, 4, 1, true), boxMat); box.rotation.y = Math.PI / 4; g.add(box);
+        const bot = new T.Mesh(new T.PlaneGeometry(.68, .68), boxMat); bot.rotation.x = Math.PI / 2; bot.position.y = -.44; g.add(bot);
+        const pal = ['#dc9a26', '#d48c20', '#e6ad3a', '#c9821c'];
+        const geo = new T.BoxGeometry(.11, 1, .11);
+        for (let i = 0; i < 74; i++) {
+          const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * .38, L = .95 + rnd() * .8;
+          const m = new T.Mesh(geo, mat(pal[(rnd() * pal.length) | 0], { roughness: .62 }));
+          m.scale.set(.85 + rnd() * .5, L, .85 + rnd() * .5);
+          const tiltOut = .1 + r * .75, tz = Math.cos(a) * tiltOut + (rnd() - .5) * .14, tx = Math.sin(a) * tiltOut + (rnd() - .5) * .14;
+          m.rotation.set(tx, rnd() * 1.6, -tz);
+          m.position.set(Math.cos(a) * r, -.25 + L * .5 * Math.cos(Math.min(1.1, Math.hypot(tx, tz))) , Math.sin(a) * r);
+          g.add(m);
+        }
+        if (withDip) {
+          const dip = new T.Mesh(new T.CylinderGeometry(.27, .2, .26, 40, 1, true), bowlMat); dip.position.set(1.12, -.31, .1); g.add(dip);
+          const dbot = new T.Mesh(new T.CircleGeometry(.2, 32), bowlMat); dbot.rotation.x = -Math.PI / 2; dbot.position.set(1.12, -.44, .1); g.add(dbot);
+          const s = new T.Mesh(new T.CircleGeometry(.245, 40), sauceMat); s.rotation.x = -Math.PI / 2; s.position.set(1.12, -.2, .1); g.add(s);
+        }
+        return g;
+      }
+
+      // ---------- pengelola model ----------
+      const holder = new T.Group(); scene.add(holder);
+      let model = null, fit = 1, ap = 0, baseSize = new T.Vector2(2, 2), sizeMul = 1, tgtMul = 1;
+      let curName = 'cup', curOpt = 0;
+      function applyFit() {
+        const vh = 2 * camera.position.z * Math.tan(T.MathUtils.degToRad(camera.fov / 2)), vw = vh * camera.aspect;
+        fit = Math.min(vh * .62 / baseSize.y, vw * .8 / baseSize.x);
+      }
+      window.setItem = name => {
+        curName = name;
+        if (model) { holder.remove(model); model.traverse(o => { if (o.geometry && o.geometry !== undefined && !o.geometry.userData.keep) o.geometry.dispose(); }); }
+        model = new T.Group();
+        if (name === 'cup') model.add(makeCup());
+        else if (name === 'fries') { const f = makeFries(true); f.position.x = -.4; model.add(f); }
+        else {
+          const c = makeCup(), f = makeFries(false); c.scale.setScalar(.92); f.scale.setScalar(.95);
+          c.position.set(-.95, -.55, .3); f.position.set(1.0, -.2, -.1); model.add(c, f);
+        }
+        const box = new T.Box3().setFromObject(model), c = box.getCenter(new T.Vector3()), sz = box.getSize(new T.Vector3());
+        model.position.set(-c.x, -c.y, -c.z); holder.add(model);
+        baseSize.set(Math.max(sz.x, sz.z) * 1.05, sz.y + Math.max(sz.x, sz.z) * .3); applyFit(); ap = 0;
+        setOption(curOpt);
+      };
+      window.setOption = i => {
+        curOpt = i;
+        if (curName === 'fries') sauceMat.color.copy(lin(sauces[i].c));
+        else drawArt(drinks[i].c);
+      };
+      window.setSize = i => { tgtMul = i ? 1.1 : 1; };
+
+      function resize() {
+        const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+        renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); applyFit();
+      }
+      new ResizeObserver(resize).observe(stage);
+
+      let yaw = .6, vel = 0, pitch = 0, hy = 0, hx = 0, drag = false, lx = 0, vis = true;
+      const hint = document.getElementById('hint');
+      stage.addEventListener('pointerdown', e => { if (e.target.closest('.swatches')) return; drag = true; lx = e.clientX; stage.setPointerCapture(e.pointerId); hint.classList.add('off'); });
+      stage.addEventListener('pointermove', e => {
+        const r = stage.getBoundingClientRect(); hx = (e.clientX - r.left) / r.width - .5; hy = (e.clientY - r.top) / r.height - .5;
+        if (drag) { const dx = e.clientX - lx; lx = e.clientX; yaw += dx * .012; vel = dx * .012; }
+      });
+      const up = () => { drag = false; };
+      stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+      stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hx = 0; hy = 0; } });
+      new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(stage);
+
+      setItem('cup'); resize();
+      let last = performance.now();
+      (function frame(now) {
+        requestAnimationFrame(frame); if (!vis) { last = now; return; }
+        const dt = Math.min((now - last) / 1000, .05), t = now / 1000; last = now;
+        if (!drag) { yaw += vel; vel *= .93; if (!reduce && Math.abs(vel) < .004) yaw += dt * .45; }
+        pitch += (hy * .2 - pitch) * .08;
+        ap = Math.min(1, ap + dt / .9);
+        const c1 = 1.70158, c3 = c1 + 1, e = 1 + c3 * Math.pow(ap - 1, 3) + c1 * Math.pow(ap - 1, 2);
+        sizeMul += (tgtMul - sizeMul) * .15;
+        holder.rotation.y = yaw + (1 - ap) * 3 + hx * .2; holder.rotation.x = .42 + pitch;
+        holder.scale.setScalar(Math.max(.001, fit * e * sizeMul)); holder.position.y = reduce ? 0 : Math.sin(t * 1.3) * .04;
+        renderer.render(scene, camera);
+      })(last);
+    })();
+  </script>
+
+  
+<div class="jx" style="--jbg:#17100c;--jfg:#fbf3e4;--jm:#a8957f;--jcard:rgba(32,22,17,.75);--jline:#3a2a20;--jac:#f4b73a;--jon:#17100c">
+<div class="jx-w jx-r"><div class="jx-stats"><div class="jx-st"><b data-n="12000" data-s="+">0</b><small>Porsi terjual</small></div><div class="jx-st"><b data-n="4.9" data-s="★">0</b><small>Rating pelanggan</small></div><div class="jx-st"><b data-n="8" data-s="">0</b><small>Pilihan saus</small></div><div class="jx-st"><b data-n="15" data-s=" mnt">0</b><small>Siap antar</small></div></div></div>
+
+<div class="jx-w jx-r"><span class="jx-k">Cara pesan</span><h2>3 langkah, langsung ngemil</h2><div class="jx-steps"><div class="jx-sp"><i>1</i><b>Pilih menu</b><small>Putar 3D, pilih rasa & saus favoritmu.</small></div><div class="jx-sp"><i>2</i><b>Tentukan ukuran</b><small>Reguler, Large atau Jumbo sesuai porsi.</small></div><div class="jx-sp"><i>3</i><b>Kirim via WA</b><small>Pesananmu otomatis tersusun rapi di chat.</small></div></div></div>
+<div class="jx-w jx-r"><span class="jx-k">Kata mereka</span><h2>Dipercaya pelanggan setia</h2><div class="jx-t"><div class="jx-tc"><span class="s">★★★★★</span><p>“Kentangnya renyah banget, sausnya juara. Latte-nya pas, nggak kemanisan.”</p><div><span>R</span><b>Rina A.<small>Pelanggan tetap</small></b></div></div><div class="jx-tc"><span class="s">★★★★★</span><p>“Pesan lewat WA gampang, 15 menit sudah sampai kantor.”</p><div><span>B</span><b>Bayu P.<small>Karyawan, Cikarang</small></b></div></div><div class="jx-tc"><span class="s">★★★★★</span><p>“Visual 3D-nya bikin penasaran, ternyata rasanya beneran enak!”</p><div><span>D</span><b>Dewi S.<small>Food blogger</small></b></div></div></div></div>
+<div class="jx-w jx-r"><span class="jx-k">FAQ</span><h2>Pertanyaan umum</h2><details><summary>Bagaimana cara memesan?</summary><p>Pilih menu, tentukan ukuran, lalu tekan Pesan via WA.</p></details><details><summary>Apakah bisa dibuat versi sesuai brand saya?</summary><p>Bisa. Warna, menu, model 3D dan logo disesuaikan dengan brand kamu.</p></details><details><summary>Berapa lama proses pembuatannya?</summary><p>Umumnya 3–7 hari kerja tergantung paket. Revisi minor sudah termasuk.</p></details></div>
+<footer class="jx-f"><strong>KENTANG KOPI</strong>Ngopi, ngemil, ngobrol.<br>Buka setiap hari 08.00–22.00<nav><a href="#">Menu</a><a href="#">Lokasi</a><a href="#">Instagram</a><a href="#">Kontak</a></nav>© 2026 KENTANG KOPI — halaman contoh konsep</footer>
+</div>
+<div class="jx-prog" id="jxp"></div>
+<script>
+(function(){
+const p=document.getElementById('jxp');const sp=()=>{const m=document.documentElement.scrollHeight-innerHeight;p.style.transform='scaleX('+(m>0?scrollY/m:0)+')'};sp();addEventListener('scroll',sp,{passive:true});
+const cu=el=>{const n=+el.dataset.n,s=el.dataset.s||'',t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-k,3);el.textContent=(n%1?(n*e).toFixed(1):Math.round(n*e).toLocaleString('id-ID'))+s;if(k<1)requestAnimationFrame(f)})(t0)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-n]').forEach(cu);io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.jx-r').forEach(el=>io.observe(el));
+document.querySelectorAll('.jx-ba input').forEach(i=>i.addEventListener('input',()=>i.parentNode.style.setProperty('--p',i.value+'%')));
+})();
+</script>
+<style>
+.jxbg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.jxbg .bl{position:absolute;border-radius:50%;filter:blur(70px);animation:jxb 18s ease-in-out infinite alternate;will-change:translate}
+@keyframes jxb{to{translate:90px 130px;scale:1.3}}
+.jxbg .pt{position:absolute;bottom:-60px;opacity:0;animation:jxu linear infinite;will-change:transform}
+@keyframes jxu{10%,88%{opacity:var(--o)}to{transform:translate(var(--dx),-115vh) rotate(var(--r));opacity:0}}
+.jxbg .gr{position:absolute;inset:-48px;animation:jxg 6s linear infinite;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000,transparent 75%)}
+@keyframes jxg{to{translate:48px 48px}}
+.jxbg .sc{position:absolute;left:0;right:0;height:140px;animation:jxs 7s linear infinite}
+@keyframes jxs{from{top:-160px}to{top:100%}}
+</style><div class="jxbg" id="jxbg" aria-hidden="true"></div><script>(function(){const L=document.getElementById('jxbg'),C=['🍟', '☕', '✦', '🍟', '✦'],R=Math.random;for(let i=0;i<18;i++){const e=document.createElement('span');e.className='pt';e.textContent=C[i%C.length];
+e.style.cssText='left:'+R()*100+'%;font-size:'+(14+R()*16)+'px;color:'+(document.documentElement.dataset.c||'#f4b73a')+';--o:0.3;--dx:'+(R()*120-60)+'px;--r:'+(R()*360-180)+'deg;animation-duration:'+(14+R()*16)+'s;animation-delay:-'+R()*24+'s';L.appendChild(e)}})();</script><style>
+.jxs{opacity:0;scale:.93;filter:blur(5px);animation:none!important;transition:opacity .8s ease,scale .9s cubic-bezier(.16,1,.3,1),filter .8s ease,padding .25s,box-shadow .3s,border-color .25s,background .25s}
+.jxs.in{opacity:1;scale:1;filter:none}
+@media (prefers-reduced-motion:reduce){.jxs{opacity:1;scale:1;filter:none}}
+</style><script>(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const el=e.target;setTimeout(()=>{el.style.transitionDelay=''},1800);io.unobserve(el)}}),{threshold:.1});
+function mark(root){const els=[...root.querySelectorAll('.sec h3,.grid>.p')].filter(el=>!el.classList.contains('jxs'));const c=new Map();
+els.forEach(el=>{const n=c.get(el.parentElement)||0;c.set(el.parentElement,n+1);el.classList.add('jxs');el.style.transitionDelay=n*90+'ms';io.observe(el)})}
+mark(document);
+
+const bl=[...document.querySelectorAll('.jxbg .bl')];if(bl.length){let t=0;addEventListener('scroll',()=>{if(t)return;t=1;requestAnimationFrame(()=>{t=0;bl.forEach((b,i)=>b.style.transform='translateY('+(-scrollY*[.12,-.09,.16,-.06][i%4])+'px)')})},{passive:true})}
+})();</script><style>
+/* perf: blur raksasa -> mask gradien, blend mode berat dimatikan, animasi dijeda saat tidak terlihat */
+.jxbg .bl,.fx .blob{filter:none!important;mix-blend-mode:normal!important;-webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent);zoom:1.35;will-change:translate}
+.fx .grain{mix-blend-mode:normal!important;opacity:.045!important;will-change:translate}
+.jxbg,.fx{contain:strict}
+html.jx-off *,html.jx-off *::before,html.jx-off *::after{animation-play-state:paused!important}
+</style>
+<script>(function(){if(!('IntersectionObserver'in window))return;const h=document.documentElement;new IntersectionObserver(function(es){h.classList.toggle('jx-off',!es[0].isIntersecting)}).observe(document.body)})();</script><div id="demoToast" role="status" style="position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:#111;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:12px 18px;border-radius:99px;box-shadow:0 12px 40px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;z-index:9999;max-width:88%;text-align:center">Ini hanya contoh. Tombol ini tidak terhubung ke WhatsApp.</div>
+  <script>
+    // Demo: semua link WhatsApp dinonaktifkan (tidak membuka WA siapa pun)
+    (function () {
+      const t = document.getElementById('demoToast'); let h;
+      document.addEventListener('click', e => {
+        const a = e.target.closest('a'); if (!a || !/wa\.me|whatsapp/i.test(a.getAttribute('href') || '')) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        t.style.opacity = 1; t.style.transform = 'translate(-50%,0)'; clearTimeout(h);
+        h = setTimeout(() => { t.style.opacity = 0; t.style.transform = 'translate(-50%,20px)'; }, 2400);
+      }, true);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CONTOH — Noma Brew (Web + APK)</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --cream:#f7f1e6; --esp:#2a1810; --caramel:#b9772f; --card:#fffdf8; --line:#e8dcc7; --m:#8a7660; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',system-ui,sans-serif; background:var(--cream); color:var(--esp); padding-bottom:110px; -webkit-font-smoothing:antialiased; }
+    .apk-bar { background:var(--esp); color:#f3e6d0; padding:10px 6%; display:flex; justify-content:space-between; align-items:center; font-size:12px; gap:10px; }
+    .apk-bar b { letter-spacing:.12em; font-size:10px; border:1px solid #6b4a36; padding:3px 8px; border-radius:99px; margin-right:6px; }
+    .apk-bar button { background:#f3e6d0; color:var(--esp); border:none; padding:7px 14px; border-radius:99px; font-weight:700; font-size:12px; cursor:pointer; font-family:inherit; }
+
+    .wrap { max-width:720px; margin:auto; }
+    .hero { margin:16px 5% 0; border-radius:28px; padding:34px 26px; color:#fff; position:relative; overflow:hidden; background:linear-gradient(140deg,#2a1810,#6a3d1b 70%,#b9772f); }
+    .hero::after { content:"☕"; position:absolute; right:-6px; bottom:-26px; font-size:9rem; opacity:.18; transform:rotate(-14deg); }
+    .hero small { letter-spacing:.2em; font-size:10px; color:#f0cf9c; font-weight:700; }
+    .hero h1 { font-family:'DM Serif Display',serif; font-weight:400; font-size:2.6rem; line-height:1.05; margin:10px 0 8px; }
+    .hero h1 i { color:#f0cf9c; }
+    .hero p { color:#f3e0c4; font-size:.9rem; max-width:300px; line-height:1.55; position:relative; z-index:1; }
+
+    .chips { display:flex; gap:8px; padding:22px 5% 4px; overflow-x:auto; scrollbar-width:none; }
+    .chips::-webkit-scrollbar { display:none; }
+    .chip { flex:none; border:1px solid var(--line); background:var(--card); color:var(--m); padding:9px 18px; border-radius:99px; font-weight:700; font-size:.85rem; cursor:pointer; font-family:inherit; transition:.2s; }
+    .chip.on { background:var(--esp); color:#fff; border-color:var(--esp); }
+
+    h2 { font-family:'DM Serif Display',serif; font-weight:400; font-size:1.6rem; padding:20px 5% 12px; }
+    .list { padding:0 5%; display:grid; gap:12px; }
+    .item { display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:12px; }
+    .ph { width:76px; height:76px; border-radius:16px; display:grid; place-items:center; font-size:2.2rem; flex:none; background:linear-gradient(145deg,#f1dfc0,#d7b07a); }
+    .info { flex:1; min-width:0; }
+    .info b { display:block; font-size:1rem; }
+    .info small { color:var(--m); font-size:.78rem; }
+    .info em { display:block; font-style:normal; font-weight:700; color:var(--caramel); margin-top:4px; }
+    .add { width:40px; height:40px; border-radius:14px; border:none; background:var(--esp); color:#fff; font-size:1.3rem; cursor:pointer; transition:.2s; flex:none; }
+    .add:active { transform:scale(.9); }
+
+    .res { margin:26px 5% 0; background:var(--card); border:1px dashed #cdb894; border-radius:22px; padding:20px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .res b { font-family:'DM Serif Display',serif; font-weight:400; font-size:1.2rem; display:block; }
+    .res small { color:var(--m); }
+    .res a { background:var(--caramel); color:#fff; text-decoration:none; font-weight:700; padding:11px 16px; border-radius:99px; font-size:.82rem; white-space:nowrap; }
+
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:20; background:rgba(255,253,248,.92); backdrop-filter:blur(14px); border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:10px 6% 28px; font-size:11px; font-weight:700; color:var(--m); }
+    .bottom-nav > * { display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:inherit; position:relative; background:none; border:none; font:inherit; cursor:pointer; }
+    .bottom-nav .ic { font-size:1.25rem; }
+    .bottom-nav .on { color:var(--esp); }
+    .cnt { position:absolute; top:-6px; right:-10px; background:var(--caramel); color:#fff; min-width:18px; height:18px; border-radius:99px; display:none; place-items:center; font-size:10px; padding:0 5px; }
+    .cnt.show { display:grid; }
+
+    .cart { position:fixed; left:5%; right:5%; bottom:96px; z-index:25; background:var(--esp); color:#fff; border-radius:20px; padding:14px 16px; display:none; justify-content:space-between; align-items:center; gap:10px; box-shadow:0 16px 40px rgba(42,24,16,.4); max-width:660px; margin:auto; }
+    .cart.show { display:flex; }
+    .cart small { color:#d9c3a3; display:block; }
+    .cart a { background:#f3e6d0; color:var(--esp); text-decoration:none; font-weight:700; padding:10px 16px; border-radius:99px; font-size:.82rem; }
+    .toast { position:fixed; top:16px; left:50%; transform:translate(-50%,-90px); background:#fff; color:var(--esp); font-weight:700; font-size:.82rem; padding:12px 18px; border-radius:99px; box-shadow:0 12px 40px rgba(0,0,0,.25); transition:.4s; z-index:60; max-width:90%; text-align:center; }
+    .toast.show { transform:translate(-50%,0); }
+  
+    /* === Janis Dev: motion layer === */
+    @keyframes dUp { from { opacity:0; transform:translateY(24px); } }
+    @keyframes dFade { from { opacity:0; } }
+    @keyframes dSheen { to { background-position:-200% 0; } }
+    @keyframes dBob { 50% { translate:0 -7px; } }
+    @keyframes dDrift { to { background-position:100% 100%; } }
+    body > *:not(.bar):not(.bottom-nav):not(.toast):not(.cart):not(script):not(.rv):not(.topbar):not(nav):not(header):not(.apk-bar) { animation:dUp .95s cubic-bezier(.2,.8,.2,1) backwards; }
+    .topbar, nav, header, .apk-bar { animation:dFade .8s ease backwards; }
+    body > :nth-child(3) { animation-delay:.1s !important; } body > :nth-child(4) { animation-delay:.2s !important; }
+    body > :nth-child(5) { animation-delay:.3s !important; } body > :nth-child(6) { animation-delay:.4s !important; }
+    .p, .item, .pk { animation:dUp .75s cubic-bezier(.2,.8,.2,1) backwards; transition:translate .3s, box-shadow .3s, border-color .25s, background .25s; }
+    .p:nth-child(2), .item:nth-child(2), .pk:nth-child(2) { animation-delay:.08s; } .p:nth-child(3), .item:nth-child(3), .pk:nth-child(3) { animation-delay:.16s; }
+    .item:nth-child(4) { animation-delay:.24s; } .item:nth-child(5) { animation-delay:.32s; } .item:nth-child(6) { animation-delay:.4s; }
+    .p:hover, .item:hover, .pk:hover { translate:0 -3px; box-shadow:0 14px 34px rgba(0,0,0,.18); }
+    .art, .ph { animation:dBob 4.2s ease-in-out infinite; } .item:nth-child(even) .ph { animation-delay:-2s; }
+    .sz, .sl, .chip, .add, .btn, .bar-in a, .res a, .cart a { transition:transform .2s, background .25s, color .25s, border-color .25s, box-shadow .25s; }
+    .sz:hover, .sl:not(:disabled):hover, .chip:hover { transform:translateY(-2px); }
+    .btn:hover, .bar-in a:hover, .res a:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.22); }
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+    .hero { background-size:200% 200%; animation:dUp .95s cubic-bezier(.2,.8,.2,1) backwards, dDrift 10s ease-in-out infinite alternate; }
+    .hero::after { animation:dBob 6s ease-in-out infinite; }
+    .bottom-nav { animation:dUp .9s cubic-bezier(.2,.8,.2,1) .4s backwards; }
+  
+/* === Janis Dev: pro layer === */
+.jx-prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;background:var(--jac);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+.jx{--jbg:#000;--jfg:#fff;--jm:#999;--jcard:#111;--jline:#333;--jac:#fa0;--jon:#000;color:var(--jfg);font-family:inherit}
+.jx-w{max-width:1000px;margin:64px auto 0;padding:0 6%}
+.jx-k{font-size:11px;letter-spacing:.25em;font-weight:700;color:var(--jac);text-transform:uppercase}
+.jx h2{font-family:var(--jhf,inherit);font-weight:var(--jhw,700);font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.1;letter-spacing:-.02em;margin:8px 0 20px}
+.jx-r{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}.jx-r.in{opacity:1;transform:none}
+.jx-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+.jx-st{background:var(--jcard);border:1px solid var(--jline);border-radius:20px;padding:20px 16px;position:relative;overflow:hidden}
+.jx-st::before{content:"";position:absolute;inset:0;background:radial-gradient(120px circle at 0 0,var(--jac),transparent);opacity:.12}
+.jx-st b{display:block;font-family:var(--jhf,inherit);font-size:2rem;line-height:1;letter-spacing:-.03em;position:relative}
+.jx-st small{color:var(--jm);font-size:.78rem;position:relative}
+.jx-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.jx-sp{background:var(--jcard);border:1px solid var(--jline);border-radius:20px;padding:20px;transition:transform .3s,border-color .3s}
+.jx-sp:hover{transform:translateY(-4px);border-color:var(--jac)}
+.jx-sp i{font-style:normal;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--jac);color:var(--jon);font-weight:800;margin-bottom:12px}
+.jx-sp b{display:block;margin-bottom:4px}.jx-sp small{color:var(--jm);line-height:1.5;display:block}
+.jx-t{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}.jx-t::-webkit-scrollbar{display:none}
+.jx-tc{flex:0 0 min(300px,82%);scroll-snap-align:start;background:var(--jcard);border:1px solid var(--jline);border-radius:22px;padding:20px}
+.jx-tc .s{color:var(--jac);letter-spacing:2px;font-size:.85rem}.jx-tc p{margin:10px 0 16px;line-height:1.6;font-size:.92rem}
+.jx-tc div{display:flex;align-items:center;gap:10px;font-size:.82rem}.jx-tc div span{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--jac),var(--jline));display:grid;place-items:center;font-weight:800;color:var(--jon)}.jx-tc small{display:block;color:var(--jm)}
+.jx details{background:var(--jcard);border:1px solid var(--jline);border-radius:16px;margin-bottom:10px;transition:border-color .25s}
+.jx details[open]{border-color:var(--jac)}.jx summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:700;font-size:.92rem;display:flex;justify-content:space-between;gap:10px}
+.jx summary::-webkit-details-marker{display:none}.jx summary::after{content:"+";color:var(--jac);font-size:1.3rem;line-height:1;transition:transform .3s}.jx details[open] summary::after{transform:rotate(45deg)}
+.jx details p{padding:0 18px 16px;color:var(--jm);line-height:1.65;font-size:.88rem}
+.jx-f{margin-top:70px;padding:34px 6% 150px;border-top:1px solid var(--jline);text-align:center;color:var(--jm);font-size:.8rem;line-height:1.8}
+.jx-f strong{display:block;color:var(--jfg);font-family:var(--jhf,inherit);font-size:1.3rem;margin-bottom:6px}
+.jx-f nav{all:unset;display:flex;justify-content:center;gap:18px;margin:12px 0;flex-wrap:wrap}.jx-f nav a{color:var(--jfg);text-decoration:none;opacity:.8}
+.jx-ba{position:relative;height:240px;border-radius:24px;overflow:hidden;border:1px solid var(--jline);--p:50%;user-select:none;touch-action:pan-y}
+.jx-ba>div{position:absolute;inset:0;display:grid;place-items:center;font-size:4rem}
+.jx-ba .a{background:radial-gradient(circle at 70% 20%,#9ff5d6,#0f5c47 60%,#04110d);box-shadow:inset 0 0 80px rgba(52,227,166,.4)}
+.jx-ba .b{background:linear-gradient(135deg,#4b4338,#2b261f);clip-path:inset(0 calc(100% - var(--p)) 0 0);filter:saturate(.5)}
+.jx-ba .b::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 70%,rgba(90,70,40,.7),transparent 40%),radial-gradient(circle at 60% 30%,rgba(60,50,30,.6),transparent 35%)}
+.jx-ba em{position:absolute;bottom:12px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.14em;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;z-index:2}
+.jx-ba .a em{right:12px}.jx-ba .b em{left:12px}
+.jx-ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:4}
+.jx-ba .h{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:#fff;z-index:3;pointer-events:none}.jx-ba .h::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;color:#04110d;display:grid;place-items:center;font-weight:800}
+.jx-logos{display:flex;gap:30px;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.jx-logos div{display:flex;gap:40px;animation:jxm 20s linear infinite;font-family:var(--jhf,inherit);font-size:1.5rem;color:var(--jm)}@keyframes jxm{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.jx-r{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+  <div class="apk-bar">
+    <span><b>CONTOH • WEB + APK</b>Noma Brew App</span>
+    <button id="apk">Install APK</button>
+  </div>
+
+  <div class="wrap">
+    <section class="hero">
+      <small>SLOW COFFEE • SINCE 2026</small>
+      <h1>Noma <i>Brew</i> Coffee</h1>
+      <p>Pengalaman web yang siap dibungkus jadi aplikasi Android dengan icon &amp; splash sendiri.</p>
+    </section>
+
+    <div class="chips" id="chips">
+      <button class="chip on" data-c="all">Semua</button>
+      <button class="chip" data-c="kopi">Kopi</button>
+      <button class="chip" data-c="non">Non-Kopi</button>
+      <button class="chip" data-c="snack">Snack</button>
+    </div>
+
+    <h2 id="menu">Signature Menu</h2>
+    <div class="list" id="list"></div>
+
+    <div class="res">
+      <div><b>Reservasi Meja</b><small>Booking tempat favoritmu</small></div>
+      <a href="https://wa.me/?text=Halo%20mau%20reservasi%20meja%20di%20Noma%20Brew" target="_blank">Reservasi</a>
+    </div>
+  </div>
+
+  <div class="cart" id="cart">
+    <div><b id="cartN">0 item</b><small id="cartT">Rp 0</small></div>
+    <a id="cartWA" href="#" target="_blank">Pesan via WA</a>
+  </div>
+
+  <nav class="bottom-nav">
+    <a class="on" href="#"><span class="ic">🏠</span>Home</a>
+    <a href="#menu"><span class="ic">📋</span>Menu</a>
+    <button id="navCart"><span class="ic">🛍️</span>Keranjang<span class="cnt" id="cnt">0</span></button>
+    <a href="https://wa.me/" target="_blank" style="color:#8a5a1e"><span class="ic">💬</span>Order WA</a>
+  </nav>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const menu = [
+      { id: 1, n: 'Caramel Oat Latte', p: 28000, e: '🥛', c: 'kopi', d: 'Espresso, oat milk, karamel' },
+      { id: 2, n: 'Dirty Matcha',      p: 30000, e: '🍵', c: 'non',  d: 'Matcha premium + shot espresso' },
+      { id: 3, n: 'Butter Croissant',  p: 22000, e: '🥐', c: 'snack', d: 'Renyah, baked fresh pagi hari' },
+      { id: 4, n: 'Es Kopi Susu Aren', p: 24000, e: '🧋', c: 'kopi', d: 'Gula aren, susu segar' },
+      { id: 5, n: 'Choco Hazelnut',    p: 27000, e: '🍫', c: 'non',  d: 'Cokelat pekat, aroma hazelnut' },
+      { id: 6, n: 'Banana Bread',      p: 20000, e: '🍞', c: 'snack', d: 'Lembut, bertabur walnut' }
+    ];
+    const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+    const cart = {};
+    const list = document.getElementById('list');
+    let cat = 'all';
+
+    function render() {
+      list.innerHTML = menu.filter(m => cat === 'all' || m.c === cat).map(m => `
+        <div class="item">
+          <div class="ph">${m.e}</div>
+          <div class="info"><b>${m.n}</b><small>${m.d}</small><em>${rp(m.p)}</em></div>
+          <button class="add" data-id="${m.id}" aria-label="Tambah">+</button>
+        </div>`).join('');
+    }
+    function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); }
+    function updateCart() {
+      const ids = Object.keys(cart);
+      const n = ids.reduce((a, i) => a + cart[i], 0);
+      const total = ids.reduce((a, i) => a + cart[i] * menu.find(m => m.id == i).p, 0);
+      document.getElementById('cnt').textContent = n; document.getElementById('cnt').classList.toggle('show', n > 0);
+      document.getElementById('cart').classList.toggle('show', n > 0);
+      document.getElementById('cartN').textContent = n + ' item';
+      document.getElementById('cartT').textContent = rp(total);
+      const lines = ids.map(i => `- ${cart[i]}x ${menu.find(m => m.id == i).n}`).join('\n');
+      document.getElementById('cartWA').href = 'https://wa.me/?text=' + encodeURIComponent(`Halo Noma Brew, saya mau pesan:\n${lines}\nTotal ${rp(total)}`);
+    }
+    list.addEventListener('click', e => {
+      const b = e.target.closest('.add'); if (!b) return;
+      cart[b.dataset.id] = (cart[b.dataset.id] || 0) + 1;
+      toast('Ditambahkan: ' + menu.find(m => m.id == b.dataset.id).n);
+      updateCart();
+    });
+    document.getElementById('chips').addEventListener('click', e => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c));
+      cat = c.dataset.c; render();
+    });
+    document.getElementById('apk').onclick = () => window.jxApk && window.jxApk();
+    document.getElementById('navCart').onclick = () => toast(Object.keys(cart).length ? 'Cek total di bawah, lalu pesan via WA' : 'Keranjang masih kosong');
+    render();
+  </script>
+
+  
+<div class="jx" style="--jbg:#f7f1e6;--jfg:#2a1810;--jm:#8a7660;--jcard:#fffdf8;--jline:#e8dcc7;--jac:#b9772f;--jon:#fff;--jhf:'DM Serif Display',serif;--jhw:400">
+<div class="jx-w jx-r"><div class="jx-stats"><div class="jx-st"><b data-n="48" data-s="">0</b><small>Single origin</small></div><div class="jx-st"><b data-n="4.9" data-s="★">0</b><small>Rating Google</small></div><div class="jx-st"><b data-n="2026" data-s="">0</b><small>Mulai sangrai</small></div><div class="jx-st"><b data-n="6" data-s="">0</b><small>Menu signature</small></div></div></div>
+<div class="jx-w jx-r"><span class="jx-k">Cerita kami</span><h2>Biji pilihan, <i style="color:var(--jac)">seduh pelan.</i></h2><p style="color:var(--jm);line-height:1.75;max-width:560px">Setiap biji disangrai kecil-kecilan tiap pekan dan diseduh satu per satu. Tanpa terburu-buru, supaya rasa karamel dan cokelatnya keluar maksimal.</p></div>
+<style>
+.ap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px;align-items:center}
+.ap-ph{width:200px;height:410px;margin:auto;border-radius:34px;border:6px solid #111;background:#000;position:relative;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.35),0 0 0 2px var(--jline);animation:apf 5s ease-in-out infinite}
+@keyframes apf{50%{translate:0 -8px}}
+.ap-ph::before{content:"";position:absolute;top:8px;left:50%;width:10px;height:10px;border-radius:50%;background:#000;transform:translateX(-50%);z-index:5;box-shadow:0 0 0 2px #222}
+.ap-s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.ap-s1{background:var(--apbg);animation:aps 8s infinite}.ap-s2{background:var(--apbg2);justify-content:flex-start;padding:38px 14px 14px;align-items:stretch;gap:9px;animation:aps 8s infinite reverse}
+@keyframes aps{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
+.ap-ic{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;font-size:2.6rem;background:var(--apic);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.ap-s1 b{color:var(--apfg);letter-spacing:.14em;font-size:.8rem}.ap-ld{width:70px;height:3px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.ap-ld::after{content:"";display:block;height:100%;width:40%;background:var(--jac);animation:apl 1.2s ease-in-out infinite}
+@keyframes apl{from{translate:-100%}to{translate:260%}}
+.ap-h{color:var(--apfg);font-weight:800;font-size:1rem}.ap-c{background:rgba(255,255,255,.1);border-radius:14px;padding:11px;display:flex;gap:10px;align-items:center;color:var(--apfg);font-size:.72rem}.ap-c span{font-size:1.4rem}.ap-c small{display:block;opacity:.6}
+.ap-nv{margin-top:auto;display:flex;justify-content:space-around;background:rgba(255,255,255,.12);border-radius:16px;padding:8px;font-size:1.1rem}
+.ap-i{background:var(--jcard);border:1px solid var(--jline);border-radius:24px;padding:22px}
+.ap-i .ap-ic{width:64px;height:64px;font-size:2rem;border-radius:18px;float:left;margin-right:14px}.ap-i h3{font-family:var(--jhf,inherit);font-weight:var(--jhw,700);font-size:1.3rem}.ap-i small{color:var(--jm)}
+.ap-m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0;clear:both;text-align:center;font-size:.8rem}.ap-m div{background:rgba(127,127,127,.1);border-radius:12px;padding:10px 4px}.ap-m b{display:block}
+.ap-b{width:100%;border:0;border-radius:14px;padding:14px;background:var(--jac);color:var(--jon);font:700 .9rem inherit;font-family:inherit;cursor:pointer;transition:transform .2s}.ap-b:hover{transform:translateY(-2px)}
+.ap-ov{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:none;place-items:center;padding:20px}.ap-ov.on{display:grid}
+.ap-d{width:min(320px,100%);background:#fff;color:#111;border-radius:26px;padding:26px 22px;text-align:center;font-family:system-ui,sans-serif;animation:apin .35s cubic-bezier(.2,.8,.2,1)}@keyframes apin{from{opacity:0;transform:scale(.9)}}
+.ap-d .ap-ic{margin:0 auto 12px;width:64px;height:64px;font-size:2rem;border-radius:18px}.ap-d h4{font-size:1.05rem}.ap-d p{color:#666;font-size:.82rem;margin:6px 0 16px;line-height:1.5}
+.ap-pb{height:6px;border-radius:9px;background:#e5e7eb;overflow:hidden;margin-bottom:8px}.ap-pb i{display:block;height:100%;width:0;background:var(--jac);transition:width .1s}
+.ap-d button{margin-top:6px;border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;background:var(--jac);color:var(--jon);width:100%}.ap-d .x{background:#eee;color:#333}
+</style>
+<div class="jx-w jx-r" id="jxApk" style="--apbg:linear-gradient(160deg,#2a1810,#6a3d1b);--apbg2:#2a1810;--apfg:#f3e6d0;--apic:linear-gradient(145deg,#b9772f,#6a3d1b)"><span class="jx-k">Aplikasi Android</span><h2>Contoh Noma Brew versi APK</h2>
+<div class="ap"><div class="ap-ph"><div class="ap-s ap-s1"><div class="ap-ic">☕</div><b>NOMA BREW</b><div class="ap-ld"></div></div>
+<div class="ap-s ap-s2"><div class="ap-h">Noma Brew</div><div class="ap-c"><span>🥛</span><div><b>Caramel Oat Latte</b><small>Rp 28.000</small></div></div><div class="ap-c"><span>🍵</span><div><b>Dirty Matcha</b><small>Rp 30.000</small></div></div><div class="ap-c"><span>🥐</span><div><b>Butter Croissant</b><small>Rp 22.000</small></div></div><div class="ap-nv"><span>🏠</span><span>📋</span><span>🛍️</span><span>💬</span></div></div></div>
+<div class="ap-i"><div class="ap-ic">☕</div><h3>Noma Brew</h3><small>Kafe • Pesan &amp; reservasi</small>
+<div class="ap-m"><div><b>4,2 MB</b>Ukuran</div><div><b>v1.0</b>Versi</div><div><b>8.0+</b>Android</div></div>
+<button class="ap-b" id="apGo">⬇ Download &amp; Install APK</button><small style="display:block;margin-top:10px;text-align:center">Simulasi — bukan file APK asli</small></div></div></div>
+<div class="ap-ov" id="apOv" style="--apic:linear-gradient(145deg,#b9772f,#6a3d1b)"><div class="ap-d" id="apD"></div></div>
+<script>
+(function(){const ov=document.getElementById('apOv'),d=document.getElementById('apD');const N='Noma Brew',I='☕';
+const ic='<div class="ap-ic" style="background:linear-gradient(145deg,#b9772f,#6a3d1b)">'+I+'</div>';
+function close(){ov.classList.remove('on')}
+function ask(){d.innerHTML=ic+'<h4>Install '+N+'?</h4><p>Aplikasi ini akan diinstal di perangkat Android kamu. Ukuran 4,2 MB.</p><button id="y">Install</button><button class="x" id="n">Batal</button>';d.querySelector('#y').onclick=run;d.querySelector('#n').onclick=close;ov.classList.add('on')}
+function run(){d.innerHTML=ic+'<h4>Menginstal...</h4><p id="pt">0%</p><div class="ap-pb"><i id="pf"></i></div>';let v=0;const t=setInterval(()=>{v+=Math.random()*9+3;if(v>=100){v=100;clearInterval(t);done()}document.getElementById('pf').style.width=v+'%';document.getElementById('pt').textContent=Math.round(v)+'%'},120)}
+function done(){d.innerHTML=ic+'<h4>Aplikasi terinstal ✓</h4><p>'+N+' sudah ada di layar utama HP kamu (simulasi).</p><button id="o">Buka Aplikasi</button><button class="x" id="c">Selesai</button>';d.querySelector('#o').onclick=()=>{close();document.querySelector('.ap-ph').scrollIntoView({behavior:'smooth',block:'center'})};d.querySelector('#c').onclick=close}
+document.getElementById('apGo').onclick=ask;ov.addEventListener('click',e=>{if(e.target===ov)close()});
+window.jxApk=()=>{document.getElementById('jxApk').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(ask,500)};})();
+</script>
+<div class="jx-w jx-r"><span class="jx-k">Cara pesan</span><h2>Dari layar ke cangkir</h2><div class="jx-steps"><div class="jx-sp"><i>1</i><b>Pilih menu</b><small>Tap tombol + untuk menambah ke keranjang.</small></div><div class="jx-sp"><i>2</i><b>Cek total</b><small>Keranjang menghitung otomatis.</small></div><div class="jx-sp"><i>3</i><b>Pesan via WA</b><small>Pesanan terkirim siap diproses barista.</small></div></div></div>
+<div class="jx-w jx-r"><span class="jx-k">Kata mereka</span><h2>Dipercaya pelanggan setia</h2><div class="jx-t"><div class="jx-tc"><span class="s">★★★★★</span><p>“Caramel Oat Latte-nya bikin balik lagi tiap minggu.”</p><div><span>S</span><b>Salsa M.<small>Pelanggan</small></b></div></div><div class="jx-tc"><span class="s">★★★★★</span><p>“Croissant hangat tiap pagi, tempatnya tenang buat kerja.”</p><div><span>A</span><b>Andi R.<small>Freelancer</small></b></div></div><div class="jx-tc"><span class="s">★★★★★</span><p>“Aplikasinya ringan dan pesannya cepat banget.”</p><div><span>P</span><b>Putri L.<small>Mahasiswa</small></b></div></div></div></div>
+<div class="jx-w jx-r"><span class="jx-k">FAQ</span><h2>Pertanyaan umum</h2><details><summary>Bagaimana cara memesan?</summary><p>Tambahkan menu ke keranjang lalu tekan Pesan via WA.</p></details><details><summary>Apakah bisa dibuat versi sesuai brand saya?</summary><p>Bisa. Kami buatkan aplikasi Android dengan icon dan splash screen kafe kamu.</p></details><details><summary>Berapa lama proses pembuatannya?</summary><p>Umumnya 3–7 hari kerja tergantung paket. Revisi minor sudah termasuk.</p></details></div>
+<footer class="jx-f"><strong>Noma Brew</strong>Slow coffee sejak 2026.<br>Senin–Minggu 07.00–22.00<nav><a href="#">Menu</a><a href="#">Reservasi</a><a href="#">Instagram</a><a href="#">Kontak</a></nav>© 2026 Noma Brew — halaman contoh konsep</footer>
+</div>
+<div class="jx-prog" id="jxp"></div>
+<script>
+(function(){
+const p=document.getElementById('jxp');const sp=()=>{const m=document.documentElement.scrollHeight-innerHeight;p.style.transform='scaleX('+(m>0?scrollY/m:0)+')'};sp();addEventListener('scroll',sp,{passive:true});
+const cu=el=>{const n=+el.dataset.n,s=el.dataset.s||'',t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-k,3);el.textContent=(n%1?(n*e).toFixed(1):Math.round(n*e).toLocaleString('id-ID'))+s;if(k<1)requestAnimationFrame(f)})(t0)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-n]').forEach(cu);io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.jx-r').forEach(el=>io.observe(el));
+document.querySelectorAll('.jx-ba input').forEach(i=>i.addEventListener('input',()=>i.parentNode.style.setProperty('--p',i.value+'%')));
+})();
+</script>
+<style>
+.jxbg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.jxbg .bl{position:absolute;border-radius:50%;filter:blur(70px);animation:jxb 18s ease-in-out infinite alternate;will-change:translate}
+@keyframes jxb{to{translate:90px 130px;scale:1.3}}
+.jxbg .pt{position:absolute;bottom:-60px;opacity:0;animation:jxu linear infinite;will-change:transform}
+@keyframes jxu{10%,88%{opacity:var(--o)}to{transform:translate(var(--dx),-115vh) rotate(var(--r));opacity:0}}
+.jxbg .gr{position:absolute;inset:-48px;animation:jxg 6s linear infinite;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000,transparent 75%)}
+@keyframes jxg{to{translate:48px 48px}}
+.jxbg .sc{position:absolute;left:0;right:0;height:140px;animation:jxs 7s linear infinite}
+@keyframes jxs{from{top:-160px}to{top:100%}}
+</style><div class="jxbg" id="jxbg" aria-hidden="true"><i class="bl" style="background:#b9772f;width:360px;height:360px;top:-100px;left:-120px;opacity:0.28;animation-delay:-0s;animation-duration:16s"></i><i class="bl" style="background:#d7b07a;width:320px;height:320px;top:45%;left:65%;opacity:0.35;animation-delay:-5s;animation-duration:20s"></i><i class="bl" style="background:#6a3d1b;width:300px;height:300px;top:78%;left:-90px;opacity:0.14;animation-delay:-10s;animation-duration:24s"></i></div><script>(function(){const L=document.getElementById('jxbg'),C=['☕', '🫘', '🫘', '🌰', '✦'],R=Math.random;for(let i=0;i<16;i++){const e=document.createElement('span');e.className='pt';e.textContent=C[i%C.length];
+e.style.cssText='left:'+R()*100+'%;font-size:'+(14+R()*16)+'px;color:'+(document.documentElement.dataset.c||'#b9772f')+';--o:0.28;--dx:'+(R()*120-60)+'px;--r:'+(R()*360-180)+'deg;animation-duration:'+(14+R()*16)+'s;animation-delay:-'+R()*24+'s';L.appendChild(e)}})();</script><style>
+.jxs{opacity:0;scale:.93;filter:blur(5px);animation:none!important;transition:opacity .8s ease,scale .9s cubic-bezier(.16,1,.3,1),filter .8s ease,padding .25s,box-shadow .3s,border-color .25s,background .25s}
+.jxs.in{opacity:1;scale:1;filter:none}
+@media (prefers-reduced-motion:reduce){.jxs{opacity:1;scale:1;filter:none}}
+</style><script>(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const el=e.target;setTimeout(()=>{el.style.transitionDelay=''},1800);io.unobserve(el)}}),{threshold:.1});
+function mark(root){const els=[...root.querySelectorAll('.res,.chips,h2#menu,#list>.item')].filter(el=>!el.classList.contains('jxs'));const c=new Map();
+els.forEach(el=>{const n=c.get(el.parentElement)||0;c.set(el.parentElement,n+1);el.classList.add('jxs');el.style.transitionDelay=n*90+'ms';io.observe(el)})}
+mark(document);
+new MutationObserver(()=>mark(document.getElementById('list'))).observe(document.getElementById('list'),{childList:true});
+const bl=[...document.querySelectorAll('.jxbg .bl')];if(bl.length){let t=0;addEventListener('scroll',()=>{if(t)return;t=1;requestAnimationFrame(()=>{t=0;bl.forEach((b,i)=>b.style.transform='translateY('+(-scrollY*[.12,-.09,.16,-.06][i%4])+'px)')})},{passive:true})}
+})();</script><style>
+/* perf: blur raksasa -> mask gradien, blend mode berat dimatikan, animasi dijeda saat tidak terlihat */
+.jxbg .bl,.fx .blob{filter:none!important;mix-blend-mode:normal!important;-webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent);zoom:1.35;will-change:translate}
+.fx .grain{mix-blend-mode:normal!important;opacity:.045!important;will-change:translate}
+.jxbg,.fx{contain:strict}
+html.jx-off *,html.jx-off *::before,html.jx-off *::after{animation-play-state:paused!important}
+</style>
+<script>(function(){if(!('IntersectionObserver'in window))return;const h=document.documentElement;new IntersectionObserver(function(es){h.classList.toggle('jx-off',!es[0].isIntersecting)}).observe(document.body)})();</script><div id="demoToast" role="status" style="position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:#111;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:12px 18px;border-radius:99px;box-shadow:0 12px 40px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;z-index:9999;max-width:88%;text-align:center">Ini hanya contoh. Tombol ini tidak terhubung ke WhatsApp.</div>
+  <script>
+    // Demo: semua link WhatsApp dinonaktifkan (tidak membuka WA siapa pun)
+    (function () {
+      const t = document.getElementById('demoToast'); let h;
+      document.addEventListener('click', e => {
+        const a = e.target.closest('a'); if (!a || !/wa\.me|whatsapp/i.test(a.getAttribute('href') || '')) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        t.style.opacity = 1; t.style.transform = 'translate(-50%,0)'; clearTimeout(h);
+        h = setTimeout(() => { t.style.opacity = 0; t.style.transform = 'translate(-50%,20px)'; }, 2400);
+      }, true);
+    })();
+  </script>
+</body>
+</html>
