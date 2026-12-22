@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jasa-web-9z8.pages.dev/sitemap.xml
